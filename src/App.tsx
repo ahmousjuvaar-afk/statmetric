@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { RouterProvider, useRouter } from './lib/router';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -132,6 +133,7 @@ export default function App() {
   return (
     <RouterProvider>
       <AppContent />
+      <Analytics />
     </RouterProvider>
   );
 }
