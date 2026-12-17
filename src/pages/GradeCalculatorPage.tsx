@@ -171,7 +171,7 @@ export function GradeCalculatorPage() {
       {tab === 'final_exam' ? (
         <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden mb-8">
           <div className="p-5 sm:p-7 border-b border-slate-200 bg-slate-50/50">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   1. Current Grade (%)
@@ -291,7 +291,7 @@ export function GradeCalculatorPage() {
           {/* Results */}
           {finalExamResult && (
             <div className="p-5 sm:p-7 space-y-6">
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div data-clarity-mask="true" className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
                     Required Final Exam Score
@@ -378,7 +378,7 @@ export function GradeCalculatorPage() {
                     <th className="p-3 w-12 text-center">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody data-clarity-mask="true" className="divide-y divide-slate-100">
                   {categories.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="p-8 text-center text-slate-500">
@@ -490,7 +490,7 @@ export function GradeCalculatorPage() {
                 </p>
               </div>
             ) : (
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-center justify-between">
+              <div data-clarity-mask="true" className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
                     Overall Weighted Grade

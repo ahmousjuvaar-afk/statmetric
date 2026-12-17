@@ -82,7 +82,7 @@ export function FractionCalcPage() {
 
       {/* Main Calculator Card */}
       <div className="bg-white border border-slate-200 rounded-xl shadow-xs p-5 sm:p-6 mb-8">
-        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 py-4">
+        <div data-clarity-mask="true" className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 py-4">
           {/* Fraction 1 */}
           <div className="flex flex-col items-center w-20">
             <label htmlFor="num1" className="sr-only">Numerator 1</label>

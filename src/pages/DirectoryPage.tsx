@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useRouter } from '../lib/router';
+import { trackClarityEvent } from '../lib/analytics/clarity';
 import { SeoHead } from '../components/SeoHead';
 import { ToolIcon, CategoryIcon } from '../components/ToolIcon';
 import { Search, ArrowRight, CheckCircle2 } from 'lucide-react';
@@ -418,7 +419,10 @@ export function DirectoryPage() {
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setFilterCategory(cat)}
+                onClick={() => {
+                  setFilterCategory(cat);
+                  trackClarityEvent('calculator_category_selected');
+                }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                   filterCategory === cat
                     ? 'bg-slate-900 text-white shadow-xs'

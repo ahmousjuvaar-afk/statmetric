@@ -111,7 +111,7 @@ export function AnovaPage() {
             </button>
           </div>
 
-          <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+          <div data-clarity-mask="true" className="space-y-3 max-h-96 overflow-y-auto pr-1">
             {groups.map((group, idx) => (
               <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
                 <div className="flex items-center justify-between">

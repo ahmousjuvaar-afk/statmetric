@@ -113,7 +113,7 @@ export function ScientificCalcPage() {
           </div>
 
           {/* Interactive Screen Display */}
-          <div className="bg-slate-900 text-white rounded-lg p-4 mb-4 font-mono shadow-inner">
+          <div data-clarity-mask="true" className="bg-slate-900 text-white rounded-lg p-4 mb-4 font-mono shadow-inner">
             <div className="text-xs text-slate-400 min-h-[1.25rem] truncate text-right">
               {expression || '0'}
             </div>

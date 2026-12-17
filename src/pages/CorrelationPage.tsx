@@ -83,6 +83,7 @@ export function CorrelationPage() {
               Enter one paired observation (x, y) per line separated by a comma or space:
             </p>
             <textarea
+              data-clarity-mask="true"
               rows={8}
               value={dataInput}
               onChange={(e) => setDataInput(e.target.value)}
@@ -130,7 +131,7 @@ export function CorrelationPage() {
           ) : result.data ? (
             <>
               {/* Primary Metrics Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
+              <div data-clarity-mask="true" className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
                 <div className="p-2.5 bg-blue-50/70 border border-blue-100 rounded-lg text-center">
                   <span className="text-[11px] text-blue-700 font-medium block">Pearson r</span>
                   <div className="text-2xl font-black text-blue-900 mt-0.5 font-mono">

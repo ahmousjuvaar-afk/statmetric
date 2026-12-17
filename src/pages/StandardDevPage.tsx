@@ -264,6 +264,7 @@ export function StandardDevPage() {
             </div>
             <textarea
               id="raw-dataset-input"
+              data-clarity-mask="true"
               rows={4}
               value={rawInput}
               onChange={(e) => setRawInput(e.target.value)}
@@ -321,7 +322,7 @@ export function StandardDevPage() {
         {result && (
           <div className="p-5 sm:p-7 space-y-6">
             {/* Primary Headline Result */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div data-clarity-mask="true" className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
                   {calcType === 'sample' ? 'Sample Standard Deviation (s)' : 'Population Standard Deviation (σ)'}
@@ -439,7 +440,7 @@ export function StandardDevPage() {
               </button>
 
               {showTable && (
-                <div className="border-t border-slate-100 p-4">
+                <div data-clarity-mask="true" className="border-t border-slate-100 p-4">
                   <p className="text-xs text-slate-600 mb-3 leading-relaxed">
                     Formula: Sum of squared deviations <code className="font-mono text-slate-900">SS = Σ(x - x̄)² = {result.sumSquaredDeviations.toFixed(4)}</code>. Then divided by <code className="font-mono text-slate-900">{calcType === 'sample' ? `n - 1 = ${result.count - 1}` : `N = ${result.count}`}</code> = <code className="font-mono text-slate-900">{result.variance.toFixed(4)}</code>, and square-rooted to yield <code className="font-mono text-slate-900">{result.standardDeviation.toFixed(4)}</code>.
                   </p>

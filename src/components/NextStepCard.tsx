@@ -1,6 +1,7 @@
 import { Link } from '../lib/router';
 import { ArrowRight, Compass } from 'lucide-react';
 import { ToolIcon, ToolId } from './ToolIcon';
+import { trackClarityEvent } from '../lib/analytics/clarity';
 
 export interface NextStepOption {
   prompt: string;
@@ -65,6 +66,7 @@ export function NextStepCard({ options }: NextStepCardProps) {
               ) : (
                 <Link
                   to={opt.path}
+                  onClick={() => trackClarityEvent('tool_navigation')}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors pt-2 border-t border-slate-100"
                 >
                   <span>Open {opt.toolName}</span>

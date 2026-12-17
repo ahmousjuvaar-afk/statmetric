@@ -257,6 +257,7 @@ export function GraphingCalcPage() {
                 f(x) Equation (in terms of x)
               </label>
               <input
+                data-clarity-mask="true"
                 type="text"
                 value={equationStr}
                 onChange={(e) => setEquationStr(e.target.value)}
@@ -265,7 +266,7 @@ export function GraphingCalcPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2 mb-4 text-xs">
+            <div data-clarity-mask="true" className="grid grid-cols-2 gap-2 mb-4 text-xs">
               <div>
                 <label className="block text-slate-600 mb-1">x Min</label>
                 <input

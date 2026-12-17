@@ -117,7 +117,7 @@ export function DateCalcPage() {
       {tab === 'age' && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
                 <input
@@ -166,7 +166,7 @@ export function DateCalcPage() {
                 {ageResult.error}
               </div>
             ) : ageResult.data ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 mt-4">
+              <div data-clarity-mask="true" className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 mt-4">
                 <div className="p-3 bg-violet-50/60 border border-violet-100 rounded-lg text-center">
                   <span className="text-[11px] text-violet-700 font-medium block">Exact Age</span>
                   <div className="text-2xl font-black text-violet-900 mt-0.5">
@@ -212,7 +212,7 @@ export function DateCalcPage() {
       {tab === 'difference' && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Start Date</label>
                 <input
@@ -261,7 +261,7 @@ export function DateCalcPage() {
                 {diffResult.error}
               </div>
             ) : diffResult.data ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 mt-4">
+              <div data-clarity-mask="true" className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 mt-4">
                 <div className="p-3 bg-blue-50/60 border border-blue-100 rounded-lg text-center">
                   <span className="text-[11px] text-blue-700 font-medium block">Total Days</span>
                   <div className="text-2xl font-black text-blue-900 mt-0.5">
@@ -307,7 +307,7 @@ export function DateCalcPage() {
       {tab === 'duration' && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Start Time (HH:MM)</label>
                 <input
@@ -356,7 +356,7 @@ export function DateCalcPage() {
                 {durationResult.error}
               </div>
             ) : durationResult.data ? (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 mt-4">
+              <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 mt-4">
                 <div className="p-3 bg-amber-50/60 border border-amber-100 rounded-lg text-center">
                   <span className="text-[11px] text-amber-700 font-medium block">Total Duration</span>
                   <div className="text-2xl font-black text-amber-900 mt-0.5">

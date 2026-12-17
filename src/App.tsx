@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RouterProvider, useRouter } from './lib/router';
+import { trackClarityEvent } from './lib/analytics/clarity';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { SearchModal } from './components/SearchModal';
@@ -41,6 +42,16 @@ function AppContent() {
 
   // Router dispatcher
   const pathName = currentPath.split('?')[0];
+  const lastTrackedPathRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (pathName.startsWith('/calculators/') && lastTrackedPathRef.current !== pathName) {
+      lastTrackedPathRef.current = pathName;
+      trackClarityEvent('calculator_opened');
+    } else if (!pathName.startsWith('/calculators/')) {
+      lastTrackedPathRef.current = pathName;
+    }
+  }, [pathName]);
   const renderPage = () => {
     switch (pathName) {
       case '/':

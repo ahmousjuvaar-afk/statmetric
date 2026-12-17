@@ -256,7 +256,7 @@ export function NormalDistPage() {
           </div>
 
           {/* 2. Population Parameters: Mean and SD */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
             <div>
               <label
                 htmlFor="mean-input"
@@ -302,7 +302,7 @@ export function NormalDistPage() {
           </div>
 
           {/* 3. Dynamic Cutoff Inputs depending on mode */}
-          <div className="pt-4 border-t border-slate-200">
+          <div data-clarity-mask="true" className="pt-4 border-t border-slate-200">
             {(mode === 'less_than' || mode === 'greater_than' || mode === 'find_z') && (
               <div className="max-w-xs">
                 <label

@@ -224,7 +224,7 @@ export function TTestPage() {
           </div>
 
           {/* Group 1 & Group 2 Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+          <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
             <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs">
               <span className="text-xs font-bold text-slate-900 uppercase tracking-wider block mb-3">
                 Group 1 (Treatment / Sample A)

@@ -147,7 +147,7 @@ export function ChiSquarePage() {
           </div>
 
           {/* Grid Inputs */}
-          <div className="overflow-x-auto">
+          <div data-clarity-mask="true" className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr>

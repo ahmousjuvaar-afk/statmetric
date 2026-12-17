@@ -43,7 +43,10 @@ export function StepsExplanation({
       </button>
 
       {isExpanded && (
-        <div className="px-5 pb-5 pt-2 border-t border-slate-100 space-y-4">
+        <div
+          data-clarity-mask="true"
+          className="px-5 pb-5 pt-2 border-t border-slate-100 space-y-4"
+        >
           {formula && (
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs font-mono text-slate-700">
               <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1.5 font-sans">

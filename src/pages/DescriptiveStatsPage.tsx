@@ -143,6 +143,7 @@ export function DescriptiveStatsPage() {
             </span>
           </div>
           <textarea
+            data-clarity-mask="true"
             rows={4}
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
@@ -178,7 +179,7 @@ export function DescriptiveStatsPage() {
         {result && (
           <div className="p-5 sm:p-7 space-y-6">
             {/* Primary Headline Metrics */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div data-clarity-mask="true" className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
                   Primary Summary Metrics (n = {result.count})

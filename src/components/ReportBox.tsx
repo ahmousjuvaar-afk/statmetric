@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Copy, Check, FileText } from 'lucide-react';
+import { trackClarityEvent } from '../lib/analytics/clarity';
 
 interface ReportBoxProps {
   apaString: string;
@@ -11,6 +12,10 @@ export function ReportBox({
   contextNote = 'Formatted according to APA 7th Edition reporting guidelines for scientific manuscripts and lab reports.',
 }: ReportBoxProps) {
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    trackClarityEvent('calculation_completed');
+  }, []);
 
   const handleCopy = async () => {
     try {
@@ -49,7 +54,10 @@ export function ReportBox({
         </button>
       </div>
 
-      <div className="bg-slate-950/70 rounded-lg p-3.5 border border-slate-800 font-mono text-sm sm:text-base text-slate-100 select-all">
+      <div
+        data-clarity-mask="true"
+        className="bg-slate-950/70 rounded-lg p-3.5 border border-slate-800 font-mono text-sm sm:text-base text-slate-100 select-all"
+      >
         {apaString}
       </div>
 

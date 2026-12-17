@@ -108,7 +108,7 @@ export function UnitConverterPage() {
 
       {/* Interactive Converter Card */}
       <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs mb-8">
-        <div className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+        <div data-clarity-mask="true" className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
           {/* From Input */}
           <div className="md:col-span-5 space-y-2">
             <label className="block text-xs font-semibold text-slate-700">From</label>

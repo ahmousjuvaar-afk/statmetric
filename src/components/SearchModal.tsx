@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from '../lib/router';
+import { trackClarityEvent } from '../lib/analytics/clarity';
 import { ToolIcon, ToolId } from './ToolIcon';
 import { Search, X, ArrowRight } from 'lucide-react';
 
@@ -262,6 +263,7 @@ export function SearchModal({
     : SEARCH_DATABASE.slice(0, 7);
 
   const handleSelect = (item: SearchItem) => {
+    trackClarityEvent('tool_navigation');
     navigate(item.path);
     onClose();
   };

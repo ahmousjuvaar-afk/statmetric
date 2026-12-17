@@ -107,7 +107,7 @@ export function SampleSizePage() {
       {mode === 'means' && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Target Effect Size (Cohen’s d)
@@ -251,7 +251,7 @@ export function SampleSizePage() {
       {mode === 'survey' && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+            <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Confidence Level

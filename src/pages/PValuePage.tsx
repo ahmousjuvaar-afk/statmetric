@@ -258,7 +258,7 @@ export function PValuePage() {
           </div>
 
           {/* 2. Numeric Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             <div>
               <label
                 htmlFor="test-statistic-input"
@@ -408,6 +408,7 @@ export function PValuePage() {
                 </button>
                 {alphaMode === 'custom' && (
                   <input
+                    data-clarity-mask="true"
                     type="number"
                     step="0.001"
                     min="0.001"

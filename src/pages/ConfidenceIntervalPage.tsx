@@ -171,7 +171,7 @@ export function ConfidenceIntervalPage() {
 
           {/* Numeric Parameters */}
           {ciType !== 'proportion' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Sample Mean (x̄)
@@ -212,7 +212,7 @@ export function ConfidenceIntervalPage() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Success Count (x)

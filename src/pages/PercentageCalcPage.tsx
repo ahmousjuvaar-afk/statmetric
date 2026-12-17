@@ -134,7 +134,7 @@ export function PercentageCalcPage() {
 
       {/* Main Interactive Form Card */}
       <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs mb-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
+        <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
           {mode === 'percent_of' && (
             <>
               <div>

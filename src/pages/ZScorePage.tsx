@@ -184,7 +184,7 @@ export function ZScorePage() {
           </div>
 
           {/* Numerical Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
             {mode === 'forward' ? (
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">

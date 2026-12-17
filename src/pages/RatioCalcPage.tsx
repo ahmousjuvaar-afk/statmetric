@@ -118,7 +118,7 @@ export function RatioCalcPage() {
       {tab === 'simplify' && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+            <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Term A</label>
                 <input
@@ -203,7 +203,7 @@ export function RatioCalcPage() {
             <p className="text-xs text-slate-600 mb-4">
               Enter any 3 values and leave <strong>exactly one field blank</strong> to solve for the missing term:
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-4 py-2">
+            <div data-clarity-mask="true" className="flex flex-wrap items-center justify-center gap-4 py-2">
               {/* A / B */}
               <div className="flex flex-col items-center w-24">
                 <label htmlFor="propA" className="sr-only">Term A</label>
