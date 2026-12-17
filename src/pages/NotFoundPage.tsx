@@ -10,6 +10,7 @@ export function NotFoundPage({ onOpenSearch }: { onOpenSearch: () => void }) {
         title="Page Not Found — Quantitative Directory"
         description="The requested page could not be found. Find the statistical calculator you need using our directory or quick links."
         path="/404"
+        noIndex={true}
       />
 
       <div className="flex justify-center mb-5">

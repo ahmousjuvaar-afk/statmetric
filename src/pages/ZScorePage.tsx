@@ -4,8 +4,22 @@ import { ReportBox } from '../components/ReportBox';
 import { StepsExplanation } from '../components/StepsExplanation';
 import { NextStepCard, NextStepOption } from '../components/NextStepCard';
 import { LearnVerifyBox } from '../components/LearnVerifyBox';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { calculateZScore } from '../lib/statistics/zscore';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+
+const ZSCORE_FAQS = [
+  {
+    question: 'What does a negative Z-score mean?',
+    answer:
+      'A negative Z-score means the raw observation lies below the mean. For example, z = −1.5 indicates the value sits 1.5 standard deviations below μ.',
+  },
+  {
+    question: 'How do I convert a Z-score back to a raw score?',
+    answer:
+      'Multiply the Z-score by the standard deviation and add the mean: x = μ + (z × σ). Switch the calculator tab to Reverse (Z → x) to compute this automatically.',
+  },
+];
 
 export function ZScorePage() {
   const [mode, setMode] = useState<'forward' | 'reverse'>('forward');
@@ -99,8 +113,10 @@ export function ZScorePage() {
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Calculators', path: '/calculators' },
+          { name: 'Statistics', path: '/calculators/statistics' },
           { name: 'Z-Score Calculator', path: '/calculators/z-score' },
         ]}
+        faqItems={ZSCORE_FAQS}
       />
 
       {/* Breadcrumb */}
@@ -331,6 +347,7 @@ export function ZScorePage() {
           </div>
         )}
       </div>
+      <FaqAccordion items={ZSCORE_FAQS} />
     </div>
   );
 }

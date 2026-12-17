@@ -4,8 +4,24 @@ import { ToolIcon } from '../components/ToolIcon';
 import { NextStepCard } from '../components/NextStepCard';
 import { ReportBox } from '../components/ReportBox';
 import { StepsExplanation } from '../components/StepsExplanation';
+import { LearnVerifyBox } from '../components/LearnVerifyBox';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { calculateOneWayAnova } from '../lib/statistics/anova';
+import { downloadCsvFile } from '../lib/export/reportExport';
 import { Plus, Trash2, RotateCcw } from 'lucide-react';
+
+const ANOVA_FAQS = [
+  {
+    question: 'Why run One-Way ANOVA instead of multiple separate t-tests?',
+    answer:
+      'Running multiple pairwise t-tests inflates your Type I error rate (false positives). One-Way ANOVA tests the global null hypothesis across all group means simultaneously at a single α level.',
+  },
+  {
+    question: 'What does Eta-Squared (η²) tell me in an ANOVA result?',
+    answer:
+      'Eta-squared (SS_between / SS_total) measures the proportion of total variance in the outcome explained by group membership. Typical benchmarks are 0.01 (small), 0.06 (medium), and 0.14 (large).',
+  },
+];
 
 export function AnovaPage() {
   const [groups, setGroups] = useState([
@@ -62,12 +78,53 @@ export function AnovaPage() {
     }
   }, [hasInputs, groups, alpha]);
 
+  const handleExportCsv = () => {
+    if (!anovaResult.data) return;
+    downloadCsvFile(
+      'statmetric-anova-table.csv',
+      ['Source', 'SS', 'df', 'MS', 'F', 'p'],
+      [
+        [
+          'Between Groups',
+          anovaResult.data.ssBetween.toFixed(6),
+          anovaResult.data.dfBetween,
+          anovaResult.data.msBetween.toFixed(6),
+          anovaResult.data.fStatistic.toFixed(6),
+          anovaResult.data.pValue.toFixed(6),
+        ],
+        [
+          'Within Groups',
+          anovaResult.data.ssWithin.toFixed(6),
+          anovaResult.data.dfWithin,
+          anovaResult.data.msWithin.toFixed(6),
+          '',
+          '',
+        ],
+        [
+          'Total',
+          anovaResult.data.ssTotal.toFixed(6),
+          anovaResult.data.dfTotal,
+          '',
+          '',
+          '',
+        ],
+      ]
+    );
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
       <SeoHead
-        title="One-Way ANOVA Calculator - Analysis of Variance & F-Test | StatMetric"
-        description="Free One-Way ANOVA calculator. Compare treatment group means with omnibus F-test, sum of squares source table, eta-squared effect size, and APA 7 reporting."
+        title="One-Way ANOVA Calculator — Analysis of Variance & F-Test"
+        description="Free One-Way ANOVA calculator. Compare treatment group means with omnibus F-test, sum of squares source table, eta-squared effect size, CSV export, and APA 7 reporting."
         path="/calculators/anova"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Calculators', path: '/calculators' },
+          { name: 'Research', path: '/calculators/research' },
+          { name: 'One-Way ANOVA', path: '/calculators/anova' },
+        ]}
+        faqItems={ANOVA_FAQS}
         schemaType="WebApplication"
       />
 
@@ -254,7 +311,12 @@ export function AnovaPage() {
               </div>
 
               {/* APA 7 Report Box */}
-              <ReportBox apaString={anovaResult.data.apaReport} contextNote="Formatted according to APA 7th Edition reporting guidelines." />
+              <ReportBox
+                apaString={anovaResult.data.apaReport}
+                contextNote="Formatted according to APA 7th Edition reporting guidelines."
+                onDownloadCsv={handleExportCsv}
+                csvLabel="Export Source Table CSV"
+              />
             </>
           ) : null}
         </div>
@@ -279,6 +341,26 @@ export function AnovaPage() {
           },
         ]}
       />
+
+      <div className="mt-6">
+        <LearnVerifyBox
+          learnNotes={{
+            concept:
+              'One-Way ANOVA compares between-group variance (differences among group averages) against within-group variance (natural spread inside each group).',
+            intuition:
+              'If group differences are large relative to random within-group noise, MS_between / MS_within yields an F-ratio well above 1.0.',
+            formulaBreakdown: 'F = MS_between / MS_within = [SS_b/(k − 1)] / [SS_w/(N − k)].',
+            commonTrap:
+              'A significant F-test indicates at least one pair of groups differs, but does not identify which specific pair without follow-up post-hoc comparisons.',
+          }}
+          manualCheckSteps={[
+            'Compute each group mean and the grand mean across all N observations.',
+            'Compute SS_between = Σ n_j(x̄_j − x̄_grand)² and divide by k − 1.',
+            'Compute SS_within = ΣΣ (x_ij − x̄_j)² and divide by N − k.',
+            'Divide MS_between by MS_within to obtain the F-ratio.',
+          ]}
+        />
+      </div>
 
       {/* Next Steps */}
       <div className="mt-8">
@@ -305,6 +387,8 @@ export function AnovaPage() {
           ]}
         />
       </div>
+
+      <FaqAccordion items={ANOVA_FAQS} />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import {
   normalCdf,
   inverseNormalCdf,
   tCdf,
+  inverseTCdf,
   chiSquareCdf,
   fCdf,
 } from '../distributions';
@@ -26,10 +27,19 @@ import { simplifyRatio, solveProportion } from '../../math/ratios';
 import { convertUnits } from '../../converters/units';
 import { calculateAge, calculateDateDifference, calculateTimeDuration } from '../../datetime/dateEngine';
 import { calculateBinomial, calculatePoisson, calculateBayes } from '../binomial';
-import { calculateCorrelationRegression } from '../correlation';
+import { calculateCorrelationRegression, predictRegressionValue } from '../correlation';
 import { calculateOneWayAnova } from '../anova';
 import { calculateChiSquareIndependence } from '../chisquare';
 import { calculateSampleSizeTwoMeans, calculateSurveySampleSize } from '../samplesize';
+import { sanitizeCsvCell, buildSafeCsv } from '../../export/reportExport';
+import { calculateBmi } from '../../health/bmi';
+import { calculateTdee } from '../../health/tdee';
+import { calculateCompoundInterest } from '../../finance/compoundInterest';
+import { calculateLoanAmortization } from '../../finance/loan';
+import { calculateTwoEventProbability, calculateCombinatorics } from '../probability';
+import { calculateOddsAndRiskRatio } from '../oddsRatio';
+import { parseItemResponseMatrix, calculateCronbachAlpha } from '../cronbachAlpha';
+import { CALCULATOR_CATALOG, CATEGORY_HUBS } from '../../../data/calculators';
 import { TOOL_ICON_MAP } from '../../../components/ToolIcon';
 
 interface TestResult {
@@ -397,20 +407,211 @@ export function runStatisticalTests(): { total: number; passed: number; results:
   const surveySample = calculateSurveySampleSize(0.95, 0.05, 0.50);
   assertEqual('Survey Sample Size: 95% CI, 5% margin -> 385', surveySample.requiredSample, 385);
 
-  // --- 26. Icon Registry Integrity Audit ---
-  const allToolIds = [
-    'p-value', 't-test', 'confidence-interval', 'sample-size', 'anova', 'chi-square', 'test-selector',
-    'normal-distribution', 'binomial-distribution',
-    'standard-deviation', 'z-score', 'descriptive-statistics', 'correlation-regression',
-    'scientific-calculator', 'standard-calculator', 'fraction-calculator', 'percentage-calculator',
-    'ratio-calculator', 'graphing-calculator',
-    'unit-converter', 'date-calculator',
-    'gpa', 'grade-calculator'
-  ];
-  for (const tid of allToolIds) {
-    const iconDef = TOOL_ICON_MAP[tid];
-    assertEqual(`Icon Registry: '${tid}' exists and has icon`, Boolean(iconDef && iconDef.icon), true);
+  // --- 26. Icon Registry & Catalog Completeness Audit (29 calculators + 9 hubs) ---
+  assertEqual('Catalog Count: exactly 29 calculators', CALCULATOR_CATALOG.length, 29);
+  assertEqual('Category Hubs Count: exactly 9 hubs', CATEGORY_HUBS.length, 9);
+  const catalogPaths = new Set(CALCULATOR_CATALOG.map((c) => c.path));
+  assertEqual('Catalog Paths: all 29 unique', catalogPaths.size, 29);
+
+  for (const item of CALCULATOR_CATALOG) {
+    const iconDef = TOOL_ICON_MAP[item.id];
+    assertEqual(`Icon Registry: '${item.id}' exists and has icon`, Boolean(iconDef && iconDef.icon), true);
   }
+
+  // --- 27. Exact Inverse Student-t Quantiles & Dynamic CI/T-Test ---
+  assertClose('Inverse t CDF: df=1, p=0.975 (Cauchy) -> 12.7062', inverseTCdf(0.975, 1), 12.7062, 1e-2);
+  assertClose('Inverse t CDF: df=2, p=0.975 -> 4.3027', inverseTCdf(0.975, 2), 4.30265, 1e-3);
+  assertClose('Inverse t CDF: df=5, p=0.975 -> 2.5706', inverseTCdf(0.975, 5), 2.57058, 1e-3);
+  assertClose('Inverse t CDF: df=24, p=0.975 -> 2.0639', inverseTCdf(0.975, 24), 2.0639, 1e-3);
+  assertClose('Inverse t CDF: df=1000, p=0.975 -> ~1.9623', inverseTCdf(0.975, 1000), 1.96234, 1e-3);
+
+  const ciSmallT = calculateConfidenceInterval({
+    type: 'mean_t',
+    confidenceLevel: 0.90,
+    mean: 20,
+    sd: 4,
+    n: 6, // df=5, t*(0.95, 5)=2.01505
+  });
+  assertClose('CI Small t: t* critical (90%, df=5) -> 2.015', ciSmallT.criticalValue, 2.01505, 1e-3);
+
+  const pairedRaw = calculateTTest({
+    type: 'paired',
+    tail: 'two_tailed',
+    alpha: 0.01,
+    pairedObservations: [
+      { before: 120, after: 112 },
+      { before: 132, after: 121 },
+      { before: 128, after: 120 },
+      { before: 140, after: 129 },
+      { before: 118, after: 113 },
+    ],
+  });
+  assertEqual('Paired T-Test: df = 4', pairedRaw.df, 4);
+  assertEqual('Paired T-Test: 99% CI label', pairedRaw.confidenceLevelPercent, 99);
+  assertEqual('Paired T-Test: positive difference -> 8.6', Number(pairedRaw.meanDifference.toFixed(1)), 8.6);
+
+  let pairedZeroThrown = false;
+  try {
+    calculateTTest({
+      type: 'paired',
+      tail: 'two_tailed',
+      alpha: 0.05,
+      meanDiff: 5,
+      sdDiff: 0,
+      nPaired: 10,
+    });
+  } catch {
+    pairedZeroThrown = true;
+  }
+  assertEqual('Paired T-Test: rejects zero variance', pairedZeroThrown, true);
+
+  // --- 28. Correlation Prediction & Slope CI ---
+  const predInside = predictRegressionValue(corr, 3);
+  assertClose('Regression Predict y(3) -> 4.0', predInside.predictedY, 4.0, 1e-4);
+  assertEqual('Regression Predict x=3 inside domain', predInside.isExtrapolation, false);
+  const predOutside = predictRegressionValue(corr, 10);
+  assertEqual('Regression Predict x=10 extrapolation flagged', predOutside.isExtrapolation, true);
+  assertEqual('Correlation slope CI brackets slope', corr.slopeCiLower < corr.slope && corr.slope < corr.slopeCiUpper, true);
+
+  // --- 29. Strict Date/Time Edge Cases & Leap Year Policy ---
+  const feb29Mar1 = calculateAge('2000-02-29', '2025-02-28', 'march1');
+  assertEqual('Feb 29 birthday on Feb 28 (March 1 rule) -> 24', feb29Mar1.years, 24);
+  const feb29Feb28 = calculateAge('2000-02-29', '2025-02-28', 'feb28');
+  assertEqual('Feb 29 birthday on Feb 28 (Feb 28 rule) -> 25y 0m 0d', feb29Feb28.years === 25 && feb29Feb28.months === 0 && feb29Feb28.days === 0, true);
+  const feb29Mar1OnMar1 = calculateAge('2000-02-29', '2025-03-01', 'march1');
+  assertEqual('Feb 29 birthday on Mar 1 (March 1 rule) -> 25y 0m 0d', feb29Mar1OnMar1.years === 25 && feb29Mar1OnMar1.months === 0 && feb29Mar1OnMar1.days === 0, true);
+  const feb29Feb28OnMar1 = calculateAge('2000-02-29', '2025-03-01', 'feb28');
+  assertEqual('Feb 29 birthday on Mar 1 (Feb 28 rule) -> 25y 0m 1d', feb29Feb28OnMar1.years === 25 && feb29Feb28OnMar1.months === 0 && feb29Feb28OnMar1.days === 1, true);
+
+  let invalidDateRejected = false;
+  try {
+    calculateAge('2025-02-29', '2026-01-01');
+  } catch {
+    invalidDateRejected = true;
+  }
+  assertEqual('Date Engine: rejects impossible 2025-02-29', invalidDateRejected, true);
+
+  let invalidTimeRejected = false;
+  try {
+    calculateTimeDuration('25:10', '02:00');
+  } catch {
+    invalidTimeRejected = true;
+  }
+  assertEqual('Time Engine: rejects 25:10', invalidTimeRejected, true);
+
+  // --- 30. CSV Formula Injection Security ---
+  assertEqual('CSV Safe: =CMD() prefixed with apostrophe', sanitizeCsvCell('=CMD()'), "'=CMD()");
+  assertEqual('CSV Safe: +1+1 prefixed with apostrophe', sanitizeCsvCell('+1+1'), "'+1+1");
+  assertEqual('CSV Safe: negative number -12.5 unmangled', sanitizeCsvCell('-12.5'), '-12.5');
+  assertEqual('CSV Safe: buildSafeCsv BOM header', buildSafeCsv(['A'], [['=1']]).startsWith('\uFEFF'), true);
+
+  // --- 31. Health: BMI & Calorie/TDEE ---
+  const bmiMetric = calculateBmi({ unitSystem: 'metric', weightKg: 70, heightCm: 175 });
+  assertClose('BMI Metric (70kg, 175cm) -> 22.857', bmiMetric.bmi, 22.8571, 1e-3);
+  assertEqual('BMI WHO Global Healthy Weight', bmiMetric.category, 'Healthy Weight');
+  const bmiAsian = calculateBmi({
+    unitSystem: 'metric',
+    weightKg: 72,
+    heightCm: 175,
+    standardRegion: 'asian_pacific',
+  });
+  // BMI = 23.51 -> Asia-Pacific Overweight
+  assertEqual('BMI Asia-Pacific >= 23.0 -> Overweight', bmiAsian.category, 'Overweight (At Risk)');
+
+  const tdeeRes = calculateTdee({
+    equation: 'mifflin_st_jeor',
+    unitSystem: 'metric',
+    sex: 'male',
+    age: 30,
+    weightKg: 80,
+    heightCm: 180,
+    activityLevel: 'moderate',
+  });
+  // BMR = 10*80 + 6.25*180 - 5*30 + 5 = 800 + 1125 - 150 + 5 = 1780; TDEE = 1780 * 1.55 = 2759
+  assertClose('TDEE Mifflin Male BMR -> 1780', tdeeRes.bmr, 1780, 1e-3);
+  assertClose('TDEE Moderate Activity -> 2759', tdeeRes.tdee, 2759, 1e-3);
+
+  // --- 32. Finance: Compound Interest & Loan Amortization ---
+  const compMonthly = calculateCompoundInterest({
+    principal: 10000,
+    annualRatePercent: 6,
+    years: 10,
+    compoundingPerYear: 12,
+    periodicContribution: 0,
+    contributionFrequency: 12,
+  });
+  // 10000 * (1 + 0.06/12)^120 = 18193.9673
+  assertClose('Compound Interest (10k, 6%, 10y monthly) -> 18193.97', compMonthly.finalBalance, 18193.97, 0.05);
+
+  const compDailyInf = calculateCompoundInterest({
+    principal: 1000,
+    annualRatePercent: 5,
+    years: 5,
+    compoundingPerYear: 365,
+    periodicContribution: 0,
+    contributionFrequency: 12,
+    annualInflationPercent: 2,
+  });
+  // 1000 * (1 + 0.05/365)^(365*5) = 1284.003
+  assertClose('Compound Interest Daily -> 1284.00', compDailyInf.finalBalance, 1284.0, 0.1);
+  assertEqual('Compound Interest Real < Nominal under 2% inflation', compDailyInf.realFinalBalance < compDailyInf.finalBalance, true);
+
+  const loanStd = calculateLoanAmortization({
+    principal: 200000,
+    annualInterestRatePercent: 6,
+    termYears: 30,
+  });
+  // Standard $200k @ 6% 30y -> $1,199.10/mo
+  assertClose('Loan 200k @ 6% 30y monthly -> 1199.10', loanStd.scheduledPayment, 1199.1, 0.05);
+
+  const loanZeroApr = calculateLoanAmortization({
+    principal: 12000,
+    annualInterestRatePercent: 0,
+    termYears: 2,
+  });
+  assertClose('Loan 0% APR 12k / 24m -> 500.00', loanZeroApr.scheduledPayment, 500.0, 1e-4);
+  assertClose('Loan 0% APR total interest -> 0', loanZeroApr.totalInterestActual, 0, 1e-4);
+
+  // --- 33. Probability & BigInt Combinatorics ---
+  const probRes = calculateTwoEventProbability({
+    pA: 0.5,
+    pB: 0.4,
+    mode: 'intersection',
+    pIntersection: 0.2,
+  });
+  assertClose('Two-Event Prob Union -> 0.7', probRes.pUnion, 0.7, 1e-6);
+  assertEqual('Two-Event Independence detected (0.5*0.4 = 0.2)', probRes.isIndependent, true);
+  assertClose('Two-Event P(A|B) -> 0.5', probRes.pAGivenB ?? 0, 0.5, 1e-6);
+
+  const combRes = calculateCombinatorics(20, 5);
+  assertEqual('Combinatorics C(20,5) -> 15,504', combRes.combinationsExact, '15,504');
+  assertEqual('Combinatorics P(20,5) -> 1,860,480', combRes.permutationsExact, '1,860,480');
+
+  // --- 34. Odds Ratio, Risk Ratio & Two-Sided Fisher Exact ---
+  const orRes = calculateOddsAndRiskRatio({ a: 34, b: 66, c: 14, d: 86, alpha: 0.05 });
+  // OR = (34*86)/(66*14) = 2924/924 = 3.1645; RR = (0.34)/(0.14) = 2.4286
+  assertClose('Odds Ratio -> 3.1645', orRes.oddsRatio, 3.1645, 1e-3);
+  assertClose('Risk Ratio -> 2.4286', orRes.riskRatio, 2.4286, 1e-3);
+  assertEqual('Odds Ratio zero-cell note null for non-zero cells', orRes.haldaneAnscombeApplied, false);
+
+  const orZero = calculateOddsAndRiskRatio({ a: 0, b: 10, c: 5, d: 10 });
+  assertEqual('Odds Ratio Haldane-Anscombe triggered on 0 cell', orZero.haldaneAnscombeApplied, true);
+  assertEqual('Odds Ratio Fisher exact p in [0,1]', orZero.fisherExactPValue >= 0 && orZero.fisherExactPValue <= 1, true);
+
+  // --- 35. Cronbach's Alpha & Reverse Coding ---
+  const parsedMatrix = parseItemResponseMatrix(
+    'Q1,Q2,Q3_neg\n5,5,1\n4,4,2\n2,2,4\n1,1,5\n3,3,3\n4,5,NA',
+    true
+  );
+  const alphaRes = calculateCronbachAlpha({
+    headers: parsedMatrix.headers,
+    rows: parsedMatrix.rows,
+    reversedItemIndices: [2],
+    reverseScaleMin: 1,
+    reverseScaleMax: 5,
+  });
+  assertEqual('Cronbach Listwise excludes 1 missing row -> 5 valid', alphaRes.nValidRespondents, 5);
+  assertEqual('Cronbach high consistency after reverse-coding Q3_neg (> 0.99)', alphaRes.rawAlpha > 0.99, true);
 
   const total = results.length;
   const passed = results.filter((r) => r.passed).length;

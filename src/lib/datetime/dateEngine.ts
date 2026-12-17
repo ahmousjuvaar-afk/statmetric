@@ -1,40 +1,118 @@
 /**
  * Date & Time calculation engine.
- * Computes calendar ages, exact day intervals, working/business days (excluding weekends),
- * and clock durations across midnight.
+ * Computes chronological ages, exact UTC day intervals, working/business days (O(1) arithmetic),
+ * and 24-hour clock durations across midnight without DST off-by-one drift.
  */
+
+const MS_PER_DAY = 86_400_000;
+
+export type LeapYearBirthdayPolicy = 'march1' | 'feb28';
+
+export interface UtcDateParts {
+  year: number;
+  month: number; // 1-12
+  day: number; // 1-31
+  utcMs: number;
+  dayOfWeek: number; // 0 (Sun) - 6 (Sat)
+}
+
+export function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+export function daysInMonthUtc(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+export function parseStrictUtcDate(dateStr: string): UtcDateParts {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (!match) {
+    throw new Error('Please enter valid calendar dates in YYYY-MM-DD format.');
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    throw new Error(`Invalid calendar date: ${dateStr}.`);
+  }
+
+  const utcMs = Date.UTC(year, month - 1, day);
+  const dt = new Date(utcMs);
+
+  if (
+    dt.getUTCFullYear() !== year ||
+    dt.getUTCMonth() !== month - 1 ||
+    dt.getUTCDate() !== day
+  ) {
+    throw new Error(`Calendar date ${dateStr} does not exist (check month length or leap year).`);
+  }
+
+  return {
+    year,
+    month,
+    day,
+    utcMs,
+    dayOfWeek: dt.getUTCDay(),
+  };
+}
+
+function resolveBirthdayInYear(
+  birthMonth: number,
+  birthDay: number,
+  targetYear: number,
+  policy: LeapYearBirthdayPolicy
+): UtcDateParts {
+  if (birthMonth === 2 && birthDay === 29 && !isLeapYear(targetYear)) {
+    const iso = policy === 'feb28' ? `${String(targetYear).padStart(4, '0')}-02-28` : `${String(targetYear).padStart(4, '0')}-03-01`;
+    return parseStrictUtcDate(iso);
+  }
+  const iso = `${String(targetYear).padStart(4, '0')}-${String(birthMonth).padStart(2, '0')}-${String(birthDay).padStart(2, '0')}`;
+  return parseStrictUtcDate(iso);
+}
 
 export interface AgeResult {
   years: number;
   months: number;
   days: number;
   totalDays: number;
+  totalWeeks: number;
   totalHours: number;
+  nextBirthdayDate: string;
   nextBirthdayCountdownDays: number;
   nextBirthdayDayOfWeek: string;
+  isLeapDayBirth: boolean;
+  leapYearPolicyApplied: LeapYearBirthdayPolicy;
+  leapYearPolicyNote: string;
 }
 
-export function calculateAge(birthDateStr: string, asOfDateStr?: string): AgeResult {
-  const birth = new Date(birthDateStr + 'T00:00:00');
-  const asOf = asOfDateStr ? new Date(asOfDateStr + 'T00:00:00') : new Date();
+export function calculateAge(
+  birthDateStr: string,
+  asOfDateStr?: string,
+  leapYearPolicy: LeapYearBirthdayPolicy = 'march1'
+): AgeResult {
+  const birth = parseStrictUtcDate(birthDateStr);
+  const now = new Date();
+  const todayIso = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`;
+  const asOf = parseStrictUtcDate(asOfDateStr ? asOfDateStr : todayIso);
 
-  if (isNaN(birth.getTime()) || isNaN(asOf.getTime())) {
-    throw new Error('Please select valid calendar dates.');
+  if (birth.utcMs > asOf.utcMs) {
+    throw new Error('Date of birth cannot be after the target calculation date.');
   }
 
-  if (birth > asOf) {
-    throw new Error('Date of birth cannot be in the future.');
-  }
+  const isLeapDayBirth = birth.month === 2 && birth.day === 29;
+  const effectiveBirthDay =
+    isLeapDayBirth && !isLeapYear(asOf.year) && leapYearPolicy === 'feb28' ? 28 : birth.day;
 
-  let years = asOf.getFullYear() - birth.getFullYear();
-  let months = asOf.getMonth() - birth.getMonth();
-  let days = asOf.getDate() - birth.getDate();
+  let years = asOf.year - birth.year;
+  let months = asOf.month - birth.month;
+  let days = asOf.day - effectiveBirthDay;
 
   if (days < 0) {
     months--;
-    // Get days in the previous month of asOf
-    const prevMonth = new Date(asOf.getFullYear(), asOf.getMonth(), 0);
-    days += prevMonth.getDate();
+    const prevMonthYear = asOf.month === 1 ? asOf.year - 1 : asOf.year;
+    const prevMonthNum = asOf.month === 1 ? 12 : asOf.month - 1;
+    days += daysInMonthUtc(prevMonthYear, prevMonthNum);
   }
 
   if (months < 0) {
@@ -42,27 +120,40 @@ export function calculateAge(birthDateStr: string, asOfDateStr?: string): AgeRes
     months += 12;
   }
 
-  const diffMs = asOf.getTime() - birth.getTime();
-  const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  const totalDays = Math.round((asOf.utcMs - birth.utcMs) / MS_PER_DAY);
+  const totalWeeks = Math.floor(totalDays / 7);
   const totalHours = totalDays * 24;
 
-  // Next birthday
-  const nextBirthday = new Date(asOf.getFullYear(), birth.getMonth(), birth.getDate());
-  if (nextBirthday < asOf) {
-    nextBirthday.setFullYear(asOf.getFullYear() + 1);
+  // Next birthday using explicit leap-year policy
+  let nextBirthday = resolveBirthdayInYear(birth.month, birth.day, asOf.year, leapYearPolicy);
+  if (nextBirthday.utcMs < asOf.utcMs) {
+    nextBirthday = resolveBirthdayInYear(birth.month, birth.day, asOf.year + 1, leapYearPolicy);
   }
-  const nextBdayDiff = Math.ceil((nextBirthday.getTime() - asOf.getTime()) / (1000 * 60 * 60 * 24));
+
+  const nextBdayDiff = Math.round((nextBirthday.utcMs - asOf.utcMs) / MS_PER_DAY);
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const nextBirthdayDayOfWeek = dayNames[nextBirthday.getDay()];
+  const nextBirthdayDayOfWeek = dayNames[nextBirthday.dayOfWeek];
+  const nextBirthdayDate = `${String(nextBirthday.year).padStart(4, '0')}-${String(nextBirthday.month).padStart(2, '0')}-${String(nextBirthday.day).padStart(2, '0')}`;
+
+  const leapYearPolicyNote = isLeapDayBirth
+    ? leapYearPolicy === 'feb28'
+      ? 'Feb 29 birthdays are observed on Feb 28 in non-leap years.'
+      : 'Feb 29 birthdays are observed on Mar 1 in non-leap years.'
+    : 'Standard Gregorian calendar birthday schedule.';
 
   return {
     years,
     months,
     days,
     totalDays,
+    totalWeeks,
     totalHours,
+    nextBirthdayDate,
     nextBirthdayCountdownDays: nextBdayDiff,
     nextBirthdayDayOfWeek,
+    isLeapDayBirth,
+    leapYearPolicyApplied: leapYearPolicy,
+    leapYearPolicyNote,
   };
 }
 
@@ -77,44 +168,42 @@ export interface DateDifferenceResult {
 }
 
 export function calculateDateDifference(startDateStr: string, endDateStr: string): DateDifferenceResult {
-  const start = new Date(startDateStr + 'T00:00:00');
-  const end = new Date(endDateStr + 'T00:00:00');
+  const start = parseStrictUtcDate(startDateStr);
+  const end = parseStrictUtcDate(endDateStr);
 
-  if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-    throw new Error('Please select valid calendar dates.');
-  }
-
-  const isReversed = end < start;
+  const isReversed = end.utcMs < start.utcMs;
   const d1 = isReversed ? end : start;
   const d2 = isReversed ? start : end;
 
-  const diffMs = d2.getTime() - d1.getTime();
-  const totalDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+  const totalDays = Math.round((d2.utcMs - d1.utcMs) / MS_PER_DAY);
 
-  // Count business days (Mon-Fri) and weekends (Sat-Sun)
-  let businessDays = 0;
-  let weekendDays = 0;
-  const current = new Date(d1.getTime());
+  // O(1) business-day & weekend-day calculation across arbitrary multi-century ranges
+  // Counts days strictly after d1 through d2 inclusive: (d1, d2]
+  const fullWeeks = Math.floor(totalDays / 7);
+  const remainingDays = totalDays % 7;
 
-  while (current < d2) {
-    current.setDate(current.getDate() + 1);
-    const day = current.getDay();
-    if (day === 0 || day === 6) {
+  let businessDays = fullWeeks * 5;
+  let weekendDays = fullWeeks * 2;
+
+  for (let i = 1; i <= remainingDays; i++) {
+    const dow = (d1.dayOfWeek + i) % 7;
+    if (dow === 0 || dow === 6) {
       weekendDays++;
     } else {
       businessDays++;
     }
   }
 
-  // Calendar breakdown
-  let years = d2.getFullYear() - d1.getFullYear();
-  let months = d2.getMonth() - d1.getMonth();
-  let days = d2.getDate() - d1.getDate();
+  // Exact Gregorian calendar breakdown
+  let years = d2.year - d1.year;
+  let months = d2.month - d1.month;
+  let days = d2.day - d1.day;
 
   if (days < 0) {
     months--;
-    const prevMonth = new Date(d2.getFullYear(), d2.getMonth(), 0);
-    days += prevMonth.getDate();
+    const prevMonthYear = d2.month === 1 ? d2.year - 1 : d2.year;
+    const prevMonthNum = d2.month === 1 ? 12 : d2.month - 1;
+    days += daysInMonthUtc(prevMonthYear, prevMonthNum);
   }
   if (months < 0) {
     years--;
@@ -141,19 +230,26 @@ export interface TimeDurationResult {
 }
 
 export function calculateTimeDuration(startTime: string, endTime: string): TimeDurationResult {
-  const [h1, m1] = startTime.split(':').map(Number);
-  const [h2, m2] = endTime.split(':').map(Number);
-
-  if (isNaN(h1) || isNaN(m1) || isNaN(h2) || isNaN(m2)) {
+  const mStart = /^(\d{1,2}):(\d{2})$/.exec(startTime.trim());
+  const mEnd = /^(\d{1,2}):(\d{2})$/.exec(endTime.trim());
+  if (!mStart || !mEnd) {
     throw new Error('Please provide valid 24-hour time strings (HH:MM).');
   }
+  const h1 = Number(mStart[1]);
+  const m1 = Number(mStart[2]);
+  const h2 = Number(mEnd[1]);
+  const m2 = Number(mEnd[2]);
 
-  let startMins = h1 * 60 + m1;
+  if (h1 > 23 || m1 > 59 || h2 > 23 || m2 > 59) {
+    throw new Error('Hours must be 00–23 and minutes must be 00–59.');
+  }
+
+  const startMins = h1 * 60 + m1;
   let endMins = h2 * 60 + m2;
   let crossedMidnight = false;
 
   if (endMins < startMins) {
-    endMins += 24 * 60; // Crosses midnight
+    endMins += 24 * 60;
     crossedMidnight = true;
   }
 

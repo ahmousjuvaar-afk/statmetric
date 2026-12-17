@@ -2,8 +2,22 @@ import { useState, useMemo } from 'react';
 import { SeoHead } from '../components/SeoHead';
 import { ToolIcon } from '../components/ToolIcon';
 import { NextStepCard } from '../components/NextStepCard';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { UNIT_DOMAINS, UnitDomain, convertUnits } from '../lib/converters/units';
 import { ArrowLeftRight, Copy, Check } from 'lucide-react';
+
+const UNIT_FAQS = [
+  {
+    question: 'Are US customary and metric conversions based on exact SI definitions?',
+    answer:
+      'Yes. Standard factors such as 1 inch = 0.0254 m, 1 foot = 0.3048 m, and 1 pound = 0.45359237 kg follow international SI metrological standards.',
+  },
+  {
+    question: 'How does Temperature conversion differ from linear unit domains?',
+    answer:
+      'Unlike Length or Mass (which scale multiplicatively from zero), Celsius, Fahrenheit, and Kelvin have shifted zero baselines, so conversions apply exact affine formulas before generating the domain table.',
+  },
+];
 
 export function UnitConverterPage() {
   const [domain, setDomain] = useState<UnitDomain>('length');
@@ -68,6 +82,13 @@ export function UnitConverterPage() {
         description="Free online unit converter for Length, Mass, Temperature, Area, Volume, Speed, Time, and Data storage. Convert with exact SI ratios and comprehensive tables."
         path="/calculators/unit-converter"
         schemaType="WebApplication"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Calculators', path: '/calculators' },
+          { name: 'Converters', path: '/calculators/converters' },
+          { name: 'Unit Converter Suite', path: '/calculators/unit-converter' },
+        ]}
+        faqItems={UNIT_FAQS}
       />
 
       {/* Hero Header with ToolIcon */}
@@ -260,6 +281,9 @@ export function UnitConverterPage() {
           },
         ]}
       />
+      <div className="mt-6">
+        <FaqAccordion items={UNIT_FAQS} />
+      </div>
     </div>
   );
 }

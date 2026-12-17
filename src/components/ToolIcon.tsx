@@ -33,6 +33,12 @@ import {
   MoveHorizontal,
   FunctionSquare,
   BookOpen,
+  Landmark,
+  Wallet,
+  HeartPulse,
+  Flame,
+  Dices,
+  CheckCheck,
 } from 'lucide-react';
 
 export type ToolId =
@@ -44,9 +50,12 @@ export type ToolId =
   | 'anova'
   | 'chi-square'
   | 'test-selector'
+  | 'odds-ratio-calculator'
+  | 'cronbach-alpha-calculator'
   // Probability
   | 'normal-distribution'
   | 'binomial-distribution'
+  | 'probability-calculator'
   // Statistics
   | 'standard-deviation'
   | 'z-score'
@@ -59,6 +68,12 @@ export type ToolId =
   | 'percentage-calculator'
   | 'ratio-calculator'
   | 'graphing-calculator'
+  // Finance
+  | 'compound-interest-calculator'
+  | 'loan-calculator'
+  // Health
+  | 'bmi-calculator'
+  | 'calorie-tdee-calculator'
   // Converters
   | 'unit-converter'
   // Date & Time
@@ -74,6 +89,8 @@ export type CategoryName =
   | 'Statistics'
   | 'Research'
   | 'Probability'
+  | 'Finance'
+  | 'Health'
   | 'Education'
   | 'Converters'
   | 'Date & Time'
@@ -146,6 +163,22 @@ export const TOOL_ICON_MAP: Record<string, IconConfig> = {
     textClass: 'text-emerald-700',
     borderClass: 'border-emerald-200/70',
   },
+  'odds-ratio-calculator': {
+    icon: Binary,
+    label: 'Odds Ratio & Risk Ratio',
+    category: 'Research',
+    bgClass: 'bg-emerald-50',
+    textClass: 'text-emerald-700',
+    borderClass: 'border-emerald-200/70',
+  },
+  'cronbach-alpha-calculator': {
+    icon: CheckCheck,
+    label: "Cronbach's Alpha Reliability",
+    category: 'Research',
+    bgClass: 'bg-emerald-50',
+    textClass: 'text-emerald-700',
+    borderClass: 'border-emerald-200/70',
+  },
 
   // --- PROBABILITY ---
   'normal-distribution': {
@@ -159,6 +192,14 @@ export const TOOL_ICON_MAP: Record<string, IconConfig> = {
   'binomial-distribution': {
     icon: Shuffle,
     label: 'Binomial & Poisson Distribution',
+    category: 'Probability',
+    bgClass: 'bg-sky-50',
+    textClass: 'text-sky-700',
+    borderClass: 'border-sky-200/70',
+  },
+  'probability-calculator': {
+    icon: Dices,
+    label: 'Probability & Combinatorics',
     category: 'Probability',
     bgClass: 'bg-sky-50',
     textClass: 'text-sky-700',
@@ -286,6 +327,42 @@ export const TOOL_ICON_MAP: Record<string, IconConfig> = {
     textClass: 'text-teal-700',
     borderClass: 'border-teal-200/70',
   },
+
+  // --- FINANCE ---
+  'compound-interest-calculator': {
+    icon: TrendingUp,
+    label: 'Compound Interest Calculator',
+    category: 'Finance',
+    bgClass: 'bg-emerald-50',
+    textClass: 'text-emerald-800',
+    borderClass: 'border-emerald-200/70',
+  },
+  'loan-calculator': {
+    icon: Landmark,
+    label: 'Loan & Amortization Calculator',
+    category: 'Finance',
+    bgClass: 'bg-emerald-50',
+    textClass: 'text-emerald-800',
+    borderClass: 'border-emerald-200/70',
+  },
+
+  // --- HEALTH ---
+  'bmi-calculator': {
+    icon: HeartPulse,
+    label: 'BMI Calculator',
+    category: 'Health',
+    bgClass: 'bg-rose-50',
+    textClass: 'text-rose-700',
+    borderClass: 'border-rose-200/70',
+  },
+  'calorie-tdee-calculator': {
+    icon: Flame,
+    label: 'Calorie / TDEE Calculator',
+    category: 'Health',
+    bgClass: 'bg-rose-50',
+    textClass: 'text-rose-700',
+    borderClass: 'border-rose-200/70',
+  },
 };
 
 export const CATEGORY_ICON_MAP: Record<CategoryName, {
@@ -323,6 +400,18 @@ export const CATEGORY_ICON_MAP: Record<CategoryName, {
     bgClass: 'bg-teal-50',
     textClass: 'text-teal-700',
     borderClass: 'border-teal-200',
+  },
+  'Finance': {
+    icon: Wallet,
+    bgClass: 'bg-emerald-50',
+    textClass: 'text-emerald-800',
+    borderClass: 'border-emerald-200',
+  },
+  'Health': {
+    icon: HeartPulse,
+    bgClass: 'bg-rose-50',
+    textClass: 'text-rose-700',
+    borderClass: 'border-rose-200',
   },
   'Converters': {
     icon: ArrowLeftRight,

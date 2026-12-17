@@ -1,7 +1,8 @@
 import { Link } from '../lib/router';
 import { SeoHead } from '../components/SeoHead';
-import { ToolIcon, CategoryIcon, ToolId, CategoryName } from '../components/ToolIcon';
-import { ArrowRight, Search, CheckCircle2 } from 'lucide-react';
+import { ToolIcon, CategoryIcon, ToolId } from '../components/ToolIcon';
+import { CATEGORY_HUBS, CALCULATOR_CATALOG } from '../data/calculators';
+import { ArrowRight, Search } from 'lucide-react';
 
 export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
   const featuredTools: {
@@ -18,145 +19,95 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
       description: 'Compute exact p-values for Z, Student’s t, Chi-Square, and F distributions with shaded tail rejection areas.',
       path: '/calculators/p-value',
       category: 'Research',
-      meta: '4 distributions · APA 7 reporting',
+      meta: '4 distributions · APA 7',
     },
     {
       id: 't-test',
-      title: 'Two-Sample T-Test',
-      description: 'Evaluate differences between two independent groups using Student’s or Welch’s t-test with Cohen’s d effect size.',
+      title: 'T-Test (Independent & Paired)',
+      description: 'Evaluate two independent groups (Welch/Student) or matched pairs with Cohen’s d, Hedges’ g, and dynamic CIs.',
       path: '/calculators/t-test',
       category: 'Research',
-      meta: 'Welch unequal variances · Cohen’s d',
-    },
-    {
-      id: 'confidence-interval',
-      title: 'Confidence Interval',
-      description: 'Construct 90%, 95%, and 99% interval estimates and margins of error for population means and proportions.',
-      path: '/calculators/confidence-interval',
-      category: 'Research',
-      meta: 'Means (t & Z) · Proportions · Error bars',
-    },
-    {
-      id: 'anova',
-      title: 'One-Way ANOVA',
-      description: 'Omnibus test for differences in treatment group means with SS source partition and eta-squared effect size.',
-      path: '/calculators/anova',
-      category: 'Research',
-      meta: 'F-ratio · Eta-squared · Source table',
-    },
-    {
-      id: 'normal-distribution',
-      title: 'Normal Distribution (Bell Curve)',
-      description: 'Calculate cumulative probabilities, tail intervals, z-scores, and reverse percentiles under any Gaussian curve.',
-      path: '/calculators/normal-distribution',
-      category: 'Probability',
-      meta: 'Interactive curve · Z-scores · Percentiles',
-    },
-    {
-      id: 'binomial-distribution',
-      title: 'Binomial & Poisson Probability',
-      description: 'Compute exact and cumulative probabilities for Bernoulli trials, Poisson arrival rates, and Bayes’ theorem.',
-      path: '/calculators/binomial-distribution',
-      category: 'Probability',
-      meta: 'P(X=k) · Cumulative · Bayes posterior',
-    },
-    {
-      id: 'standard-deviation',
-      title: 'Standard Deviation Calculator',
-      description: 'Calculate sample (n - 1 with Bessel correction) and population (N) standard deviation and variance from raw data.',
-      path: '/calculators/standard-deviation',
-      category: 'Statistics',
-      meta: 'Bessel correction · Observation-level table',
+      meta: 'Welch & Paired · CSV export',
     },
     {
       id: 'correlation-regression',
       title: 'Correlation & Regression',
-      description: 'Measure linear association with Pearson r, R² variance explained, and fit ordinary least squares regression line.',
+      description: 'Fit OLS linear regression with interactive residual scatter plot, 95% slope CI, and ŷ(x₀) prediction.',
       path: '/calculators/correlation-regression',
       category: 'Statistics',
-      meta: 'Pearson r · OLS slope · Scatter plot',
+      meta: 'Pearson r · Residual plot',
     },
     {
-      id: 'scientific-calculator',
-      title: 'Scientific Calculator',
-      description: 'High-precision algebraic evaluator with powers, roots, trigonometry, logs, factorial, and degree/radian modes.',
-      path: '/calculators/scientific-calculator',
-      category: 'Mathematics',
-      meta: 'Degree/Rad · Trig · Logs · History',
+      id: 'odds-ratio-calculator',
+      title: 'Odds Ratio & Risk Ratio',
+      description: 'Analyze 2×2 clinical and cohort tables with Woolf CIs, NNT/NNH, and two-sided Fisher Exact p-values.',
+      path: '/calculators/odds-ratio-calculator',
+      category: 'Research',
+      meta: 'OR & RR · Fisher Exact',
     },
     {
-      id: 'fraction-calculator',
-      title: 'Fraction Calculator',
-      description: 'Add, subtract, multiply, and divide fractions with greatest common divisor simplification and mixed numbers.',
-      path: '/calculators/fraction-calculator',
-      category: 'Mathematics',
-      meta: 'Step-by-step LCD · Mixed fractions',
+      id: 'cronbach-alpha-calculator',
+      title: "Cronbach's Alpha",
+      description: 'Evaluate survey internal consistency from CSV item matrices with reverse scoring and item-deleted diagnostics.',
+      path: '/calculators/cronbach-alpha-calculator',
+      category: 'Research',
+      meta: 'CSV upload · Item diagnostics',
     },
     {
-      id: 'unit-converter',
-      title: 'Unit Converter Suite',
-      description: 'Convert between metric and imperial measurements across 8 domains: Length, Mass, Temp, Area, Volume, Speed, Time, Data.',
-      path: '/calculators/unit-converter',
-      category: 'Converters',
-      meta: '8 physical domains · Exact SI factors',
+      id: 'probability-calculator',
+      title: 'Probability & Combinatorics',
+      description: 'Solve two-event probability algebra (union, intersection, conditional) and BigInt combinatorics (nCr, nPr, n!).',
+      path: '/calculators/probability-calculator',
+      category: 'Probability',
+      meta: 'Event axioms · BigInt nCr',
+    },
+    {
+      id: 'compound-interest-calculator',
+      title: 'Compound Interest',
+      description: 'Model investment compounding across daily to continuous intervals with deposits, APY, and inflation adjustment.',
+      path: '/calculators/compound-interest-calculator',
+      category: 'Finance',
+      meta: 'Real return · CSV schedule',
+    },
+    {
+      id: 'loan-calculator',
+      title: 'Loan & Amortization',
+      description: 'Compute fixed-rate monthly payments, extra principal payoff months saved, and full amortization schedules.',
+      path: '/calculators/loan-calculator',
+      category: 'Finance',
+      meta: '0% APR safe · Extra payments',
+    },
+    {
+      id: 'bmi-calculator',
+      title: 'BMI Calculator',
+      description: 'Calculate adult Body Mass Index, BMI Prime, and healthy weight spans across WHO Global and Asia-Pacific scales.',
+      path: '/calculators/bmi-calculator',
+      category: 'Health',
+      meta: 'Metric & US · WHO cutoffs',
+    },
+    {
+      id: 'calorie-tdee-calculator',
+      title: 'Calorie / TDEE Calculator',
+      description: 'Estimate Basal Metabolic Rate and Total Daily Energy Expenditure using Mifflin-St Jeor or Katch-McArdle.',
+      path: '/calculators/calorie-tdee-calculator',
+      category: 'Health',
+      meta: 'BMR · Macros · Activity',
+    },
+    {
+      id: 'normal-distribution',
+      title: 'Normal Distribution',
+      description: 'Calculate cumulative probabilities, tail intervals, z-scores, and reverse percentiles under any Gaussian curve.',
+      path: '/calculators/normal-distribution',
+      category: 'Probability',
+      meta: 'Bell curve · Percentiles',
     },
     {
       id: 'gpa',
       title: 'GPA & CGPA Calculator',
-      description: 'Calculate credit-weighted semester GPA and project cumulative CGPA across US 4.0, 5.0, and percentage scales.',
+      description: 'Calculate credit-weighted semester GPA and project cumulative CGPA across 4.0, 5.0, and percentage scales.',
       path: '/calculators/gpa',
       category: 'Education',
-      meta: '4.0 & 5.0 scales · Cumulative projection',
-    },
-  ];
-
-  const categoryCards: {
-    name: CategoryName;
-    desc: string;
-    tools: string;
-    path: string;
-  }[] = [
-    {
-      name: 'Statistics',
-      desc: 'Descriptive metrics, dispersion, standardized z-scores, and correlation regression analysis.',
-      tools: 'Standard Deviation, Z-Score, Descriptive Stats, Correlation',
-      path: '/calculators?cat=Statistics',
-    },
-    {
-      name: 'Research',
-      desc: 'Peer-reviewed inferential tests, p-values, t-tests, ANOVA, Chi-Square, sample size, and test selector.',
-      tools: 'P-Value, T-Test, Confidence Interval, ANOVA, Chi-Square',
-      path: '/calculators?cat=Research',
-    },
-    {
-      name: 'Probability',
-      desc: 'Continuous Gaussian bell curves, Binomial Bernoulli trials, Poisson rates, and Bayes’ theorem.',
-      tools: 'Normal Distribution, Binomial, Poisson, Bayes’ Theorem',
-      path: '/calculators?cat=Probability',
-    },
-    {
-      name: 'Mathematics',
-      desc: 'Foundational quantitative tools: Scientific, Fractions, Percentages, Ratios, and Graphing curves.',
-      tools: 'Scientific Calc, Fractions, Percentages, Ratios, Graphing',
-      path: '/calculators?cat=Mathematics',
-    },
-    {
-      name: 'Converters',
-      desc: 'Unified conversion across length, mass, temperature, area, volume, velocity, time, and data.',
-      tools: 'Metric & Imperial, SI Units, Temperature, Data Storage',
-      path: '/calculators?cat=Converters',
-    },
-    {
-      name: 'Date & Time',
-      desc: 'Calendar mathematics: exact chronological ages, business days (Mon-Fri), and clock durations.',
-      tools: 'Age Calculator, Business Days, Duration Across Midnight',
-      path: '/calculators?cat=Date+%26+Time',
-    },
-    {
-      name: 'Education',
-      desc: 'Practical quantitative academic tools designed specifically for college students and instructors.',
-      tools: 'Semester GPA, Cumulative CGPA, Final Exam Target Grade',
-      path: '/calculators?cat=Education',
+      meta: '4.0 & 5.0 scales',
     },
   ];
 
@@ -168,60 +119,60 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
     toolId: ToolId;
   }[] = [
     {
-      query: 'I need to calculate my GPA.',
-      target: 'GPA & CGPA Calculator',
-      path: '/calculators/gpa',
-      category: 'Education',
-      toolId: 'gpa',
+      query: 'I need to calculate compound growth on savings.',
+      target: 'Compound Interest Calculator',
+      path: '/calculators/compound-interest-calculator',
+      category: 'Finance',
+      toolId: 'compound-interest-calculator',
     },
     {
-      query: 'I need to know what grade I need on my final exam.',
-      target: 'Final Grade Calculator',
-      path: '/calculators/grade-calculator',
-      category: 'Education',
-      toolId: 'grade-calculator',
+      query: 'I need my monthly loan payment and payoff schedule.',
+      target: 'Loan & Amortization Calculator',
+      path: '/calculators/loan-calculator',
+      category: 'Finance',
+      toolId: 'loan-calculator',
     },
     {
-      query: 'I need to compare two groups to see if difference is significant.',
-      target: 'Two-Sample T-Test Calculator',
+      query: 'I need to check survey scale internal consistency (α).',
+      target: "Cronbach's Alpha Calculator",
+      path: '/calculators/cronbach-alpha-calculator',
+      category: 'Research',
+      toolId: 'cronbach-alpha-calculator',
+    },
+    {
+      query: 'I need Odds Ratio, Relative Risk, or Fisher exact p-value.',
+      target: 'Odds Ratio & Risk Ratio',
+      path: '/calculators/odds-ratio-calculator',
+      category: 'Research',
+      toolId: 'odds-ratio-calculator',
+    },
+    {
+      query: 'I need to compare two groups (independent or paired).',
+      target: 'T-Test Calculator',
       path: '/calculators/t-test',
       category: 'Research',
       toolId: 't-test',
     },
     {
-      query: 'I need to compare 3 or more treatment groups.',
-      target: 'One-Way ANOVA Calculator',
-      path: '/calculators/anova',
-      category: 'Research',
-      toolId: 'anova',
-    },
-    {
-      query: 'I need an exact p-value from a test statistic.',
-      target: 'P-Value Calculator',
-      path: '/calculators/p-value',
-      category: 'Research',
-      toolId: 'p-value',
-    },
-    {
-      query: 'I need to convert units between metric and imperial.',
-      target: 'Unit Converter Suite',
-      path: '/calculators/unit-converter',
-      category: 'Converters',
-      toolId: 'unit-converter',
-    },
-    {
-      query: 'I need to calculate standard deviation and variance from raw data.',
-      target: 'Standard Deviation Calculator',
-      path: '/calculators/standard-deviation',
+      query: 'I need to fit a regression line and inspect residuals.',
+      target: 'Correlation & Regression',
+      path: '/calculators/correlation-regression',
       category: 'Statistics',
-      toolId: 'standard-deviation',
+      toolId: 'correlation-regression',
     },
     {
-      query: 'I need to determine sample size for my study or survey.',
-      target: 'Sample Size & Power Calculator',
-      path: '/calculators/sample-size',
-      category: 'Research',
-      toolId: 'sample-size',
+      query: 'I need to estimate my daily calorie needs (TDEE / BMR).',
+      target: 'Calorie / TDEE Calculator',
+      path: '/calculators/calorie-tdee-calculator',
+      category: 'Health',
+      toolId: 'calorie-tdee-calculator',
+    },
+    {
+      query: 'I need exact combinations (nCr) or event probabilities.',
+      target: 'Probability & Combinatorics',
+      path: '/calculators/probability-calculator',
+      category: 'Probability',
+      toolId: 'probability-calculator',
     },
     {
       query: 'I am not sure which statistical test to run.',
@@ -235,27 +186,27 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
   const benefits = [
     {
       title: 'Calculate → Understand → Learn → Report',
-      desc: 'We never just dump an isolated number. Receive plain-English interpretations, step-by-step arithmetic, underlying assumptions, and APA 7th edition report text.',
+      desc: 'Never an isolated number. Receive plain-English interpretations, step-by-step arithmetic, CSV exports, and APA 7th edition wording.',
     },
     {
-      title: 'Peer-Reviewed Accuracy',
-      desc: 'All algorithms utilize peer-reviewed numerical implementations (Lanczos Gamma, Acklam inverse normal, Lentz continued fractions) tested against textbook benchmarks.',
+      title: 'Peer-Reviewed Numerical Precision',
+      desc: 'Algorithms utilize Lanczos Log-Gamma, Lentz continued fractions, exact Student’s t quantiles, Fisher exact tests, and BigInt combinatorics.',
     },
     {
       title: '100% Client-Side Privacy',
-      desc: 'All computations execute entirely inside your web browser. Your grades, student numbers, and experimental records are never sent over the network.',
+      desc: 'All calculations execute completely inside your browser. Datasets, financial entries, and health measurements never leave your device.',
     },
     {
-      title: 'Consistent Visual Icon Identity',
-      desc: 'Every calculator features a unified, accessible SVG icon helping students, teachers, and researchers immediately identify and scan tools.',
+      title: `${CALCULATOR_CATALOG.length} Quantitative Tools, Zero Login`,
+      desc: 'Instant open access across Statistics, Research, Probability, Mathematics, Finance, Health, Education, Converters, and Date/Time.',
     },
   ];
 
   return (
     <div>
       <SeoHead
-        title="StatMetric — Free Calculators for Statistics, Research, Math & Education"
-        description="Calculate accurately, understand the result, and learn how it works. Free, mathematically verified calculators for p-values, t-tests, ANOVA, confidence intervals, normal distributions, standard deviations, and GPA."
+        title="StatMetric — Calculate. Understand. Make Better Decisions."
+        description="Free, client-side quantitative platform with 29 verified calculators for statistics, research, probability, finance, health, mathematics, and education."
         path="/"
         schemaType="WebSite"
       />
@@ -264,24 +215,27 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
       <section className="bg-white border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
-            Open Quantitative Computing & Educational Platform
+            Calculate. Understand. Make Better Decisions.
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight">
-            Free Calculators for Statistics, Research, Math & Education
+            Free Calculators for Statistics, Research, Finance, Math &amp; Health
           </h1>
           <p className="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Calculate accurately, understand the result, and learn how it works. Free, peer-reviewed tools designed for students, educators, and quantitative researchers.
+            {CALCULATOR_CATALOG.length} mathematically verified, zero-login calculators with step-by-step derivations, visual plots, CSV exports, and plain-English guidance.
           </p>
 
           {/* Natural Language Search Trigger */}
           <div className="mt-8 max-w-xl mx-auto">
             <button
+              type="button"
               onClick={onOpenSearch}
               className="w-full px-4 py-3 bg-slate-100 hover:bg-slate-200/90 text-slate-500 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between text-sm transition-all text-left"
             >
               <div className="flex items-center gap-2.5">
                 <Search className="w-4 h-4 text-slate-400" />
-                <span className="text-slate-600">What do you need to calculate? (e.g. &lsquo;gpa&rsquo;, &lsquo;anova&rsquo;, &lsquo;fractions&rsquo;)</span>
+                <span className="text-slate-600">
+                  Search all {CALCULATOR_CATALOG.length} calculators (e.g. &lsquo;t-test&rsquo;, &lsquo;loan&rsquo;, &lsquo;odds ratio&rsquo;, &lsquo;bmi&rsquo;)
+                </span>
               </div>
               <kbd className="hidden sm:inline-block px-2 py-0.5 text-xs font-mono bg-white border border-slate-300 rounded text-slate-600">
                 ⌘K
@@ -289,7 +243,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </button>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-500">
             <span>Calculate</span>
             <span aria-hidden="true">→</span>
             <span>Understand</span>
@@ -303,63 +257,63 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
         </div>
       </section>
 
-      {/* Browse by Major Categories with CategoryIcon */}
+      {/* Browse by All 9 Category Hubs */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="mb-8">
           <h2 className="text-xl font-bold text-slate-900 tracking-tight">
             Browse by Quantitative Category
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Organized across statistics, empirical research, probability, mathematics, converters, and education.
+            Dedicated hubs across research, descriptive statistics, probability, finance, health, mathematics, converters, and education.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {categoryCards.map((cat) => (
+          {CATEGORY_HUBS.map((hub) => (
             <Link
-              key={cat.name}
-              to={cat.path}
+              key={hub.slug}
+              to={hub.path}
               className="p-5 bg-white border border-slate-200 rounded-xl hover:border-slate-300 hover:shadow-xs transition-all flex flex-col justify-between group"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2.5">
-                    <CategoryIcon category={cat.name} size="md" />
+                    <CategoryIcon category={hub.category} size="md" />
                     <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
-                      {cat.name}
+                      {hub.category}
                     </h3>
                   </div>
                   <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 transition-colors" />
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  {cat.desc}
+                  {hub.shortDesc}
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-100 text-[11px] font-mono text-slate-500 truncate">
-                {cat.tools}
+                {hub.featuredLabel}
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* Featured Primary Tools with ToolIcon */}
+      {/* Featured Tools */}
       <section className="bg-slate-100/70 border-y border-slate-200 py-12 sm:py-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between mb-8">
             <div>
               <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                Featured Tools
+                Featured &amp; Newly Expanded Tools
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Accurate, interactive calculators with visual models, step-by-step arithmetic, and report-ready outputs.
+                Interactive calculators with visual models, step-by-step arithmetic, and report-ready outputs.
               </p>
             </div>
             <Link
               to="/calculators"
               className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors inline-flex items-center gap-1"
             >
-              <span>View all directory tools</span>
+              <span>View all {CALCULATOR_CATALOG.length} tools</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -386,7 +340,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-[10px] text-slate-600 truncate max-w-[120px]">
+                  <span className="text-[10px] text-slate-600 truncate max-w-[125px]">
                     {calc.meta}
                   </span>
                   <Link
@@ -403,14 +357,14 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
         </div>
       </section>
 
-      {/* Task-Based Navigation ("What do you want to accomplish?") */}
+      {/* Task-Based Navigation */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
         <div className="max-w-2xl mb-8">
           <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-            Find by Research or Student Task
+            Find by Analytical, Financial, or Academic Task
           </h2>
           <p className="text-xs text-slate-600 mt-1">
-            Skip formula hunting. Select the problem you are currently trying to solve:
+            Skip formula hunting. Choose the problem you need to solve right now:
           </p>
         </div>
 
@@ -446,10 +400,10 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-10">
             <h2 className="text-2xl font-bold text-slate-100 tracking-tight">
-              A Serious Quantitative Utility Platform
+              Calculate. Understand. Make Better Decisions.
             </h2>
             <p className="text-slate-400 text-sm mt-1">
-              Engineered for genuine comprehension rather than black-box guesswork.
+              Engineered for verifiable mathematical precision rather than black-box guesswork.
             </p>
           </div>
 

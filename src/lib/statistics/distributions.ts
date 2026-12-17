@@ -308,6 +308,92 @@ export function tPdf(t: number, df: number): number {
 }
 
 /**
+ * High-precision Inverse Student's t Cumulative Distribution Function (Quantile function)
+ * Returns t such that tCdf(t, df) = p for 0 < p < 1 and df > 0.
+ * Uses exact Cauchy closed form for df = 1 and safeguarded Newton-Raphson / bisection
+ * over the high-precision betaInc-based tCdf for general degrees of freedom.
+ */
+export function inverseTCdf(p: number, df: number): number {
+  if (typeof p !== 'number' || isNaN(p) || p <= 0 || p >= 1) {
+    if (p === 0) return -Infinity;
+    if (p === 1) return Infinity;
+    throw new Error('Probability p must be strictly between 0 and 1.');
+  }
+  if (typeof df !== 'number' || isNaN(df) || !isFinite(df) || df <= 0) {
+    throw new Error('Degrees of freedom (df) must be a finite positive number.');
+  }
+
+  if (p === 0.5) return 0;
+
+  // Use symmetry: tCdf(-t, df) = 1 - tCdf(t, df)
+  if (p < 0.5) {
+    return -inverseTCdf(1 - p, df);
+  }
+
+  // Exact Cauchy distribution quantile for df = 1
+  if (df === 1) {
+    return Math.tan(Math.PI * (p - 0.5));
+  }
+
+  // For extremely large df, Student's t converges rapidly to standard normal
+  if (df > 1e7) {
+    return inverseNormalCdf(p);
+  }
+
+  // Bracket [low, high] such that tCdf(low, df) <= p <= tCdf(high, df)
+  let low = 0;
+  let high = Math.max(Math.abs(inverseNormalCdf(p)), 1.0);
+  let bracketIter = 0;
+  while (tCdf(high, df) < p && bracketIter < 120) {
+    low = high;
+    high *= 2;
+    bracketIter++;
+  }
+
+  // Initial guess inside [low, high]
+  let t = high > low ? Math.min(Math.max(inverseNormalCdf(p), low + 0.25 * (high - low)), high) : low;
+  if (t <= low || t >= high) {
+    t = 0.5 * (low + high);
+  }
+
+  const TOLERANCE = 1e-11;
+  const MAX_ITER = 100;
+
+  for (let i = 0; i < MAX_ITER; i++) {
+    const cdfVal = tCdf(t, df);
+    const error = cdfVal - p;
+
+    if (Math.abs(error) <= TOLERANCE || high - low <= TOLERANCE * Math.max(1, Math.abs(t))) {
+      return t;
+    }
+
+    if (error < 0) {
+      low = t;
+    } else {
+      high = t;
+    }
+
+    const pdfVal = tPdf(t, df);
+    let nextT = t;
+    if (pdfVal > 1e-30 && isFinite(pdfVal)) {
+      nextT = t - error / pdfVal;
+    }
+
+    // Safeguard: keep step strictly inside (low, high)
+    if (!isFinite(nextT) || nextT <= low || nextT >= high) {
+      nextT = 0.5 * (low + high);
+    }
+
+    if (Math.abs(nextT - t) <= TOLERANCE * Math.max(1, Math.abs(nextT))) {
+      return nextT;
+    }
+    t = nextT;
+  }
+
+  return 0.5 * (low + high);
+}
+
+/**
  * Chi-Square distribution Cumulative Distribution Function (CDF)
  * chiSquareCdf(x, df) = P(X^2 <= x)
  */

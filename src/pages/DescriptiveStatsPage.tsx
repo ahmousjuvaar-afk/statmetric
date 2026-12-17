@@ -3,9 +3,24 @@ import { SeoHead } from '../components/SeoHead';
 import { ReportBox } from '../components/ReportBox';
 import { NextStepCard, NextStepOption } from '../components/NextStepCard';
 import { LearnVerifyBox } from '../components/LearnVerifyBox';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { calculateDescriptiveStats } from '../lib/statistics/descriptive';
 import { parseDatasetInput } from '../lib/statistics/standardDev';
-import { AlertTriangle, RotateCcw, Printer, Copy, Check } from 'lucide-react';
+import { downloadCsvFile } from '../lib/export/reportExport';
+import { AlertTriangle, Copy, Check } from 'lucide-react';
+
+const DESCRIPTIVE_FAQS = [
+  {
+    question: 'When should I report Median & IQR instead of Mean & Standard Deviation?',
+    answer:
+      'Report Median and Interquartile Range (IQR = Q₃ − Q₁) when data has strong skew or extreme outliers (e.g., income, hospital stay length). Mean and SD are preferred for approximately symmetric distributions.',
+  },
+  {
+    question: 'What is the difference between sample SD (s) and population SD (σ)?',
+    answer:
+      'Sample SD divides the sum of squared deviations by n − 1 (Bessel’s correction) to produce an unbiased estimate from a sample, whereas population SD divides by N when measuring every unit in the full population.',
+  },
+];
 
 export function DescriptiveStatsPage() {
   const [rawInput, setRawInput] = useState<string>('');
@@ -79,17 +94,45 @@ export function DescriptiveStatsPage() {
     },
   ];
 
+  const handleExportCsv = () => {
+    if (!result) return;
+    downloadCsvFile(
+      'statmetric-descriptive-statistics.csv',
+      ['Metric', 'Value'],
+      [
+        ['Count (n)', result.count],
+        ['Mean', result.mean.toFixed(6)],
+        ['Median', result.median.toFixed(6)],
+        ['Mode', result.mode.length > 0 ? result.mode.join('; ') : 'None'],
+        ['Sample SD (s)', result.sampleSd.toFixed(6)],
+        ['Sample Variance (s^2)', result.sampleVariance.toFixed(6)],
+        ['Population SD (sigma)', result.popSd.toFixed(6)],
+        ['Population Variance (sigma^2)', result.popVariance.toFixed(6)],
+        ['Standard Error (SE)', result.seMean.toFixed(6)],
+        ['Minimum', result.min],
+        ['Q1', result.q1.toFixed(6)],
+        ['Q3', result.q3.toFixed(6)],
+        ['Maximum', result.max],
+        ['IQR', result.iqr.toFixed(6)],
+        ['Range', result.range.toFixed(6)],
+        ['Sum', result.sum.toFixed(6)],
+      ]
+    );
+  };
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <SeoHead
         title="Descriptive Statistics Calculator — Mean, Median, Mode, SD & Box Plot"
-        description="Calculate complete summary statistics: mean, median, mode, sample variance, standard deviation, quartiles, IQR, and 5-number summary with interactive box plots."
+        description="Calculate complete summary statistics: mean, median, mode, sample variance, standard deviation, quartiles, IQR, 5-number summary, and CSV export."
         path="/calculators/descriptive-statistics"
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Calculators', path: '/calculators' },
+          { name: 'Statistics', path: '/calculators/statistics' },
           { name: 'Descriptive Statistics', path: '/calculators/descriptive-statistics' },
         ]}
+        faqItems={DESCRIPTIVE_FAQS}
       />
 
       {/* Breadcrumb */}
@@ -350,12 +393,16 @@ export function DescriptiveStatsPage() {
             <ReportBox
               apaString={`M = ${result.mean.toFixed(2)}, SD = ${result.sampleSd.toFixed(2)}, Mdn = ${result.median.toFixed(2)}, IQR = ${result.iqr.toFixed(2)}, n = ${result.count}`}
               contextNote="Comprehensive APA 7th Edition descriptive reporting format for academic research."
+              onDownloadCsv={handleExportCsv}
+              csvLabel="Export Metrics CSV"
             />
 
             <NextStepCard options={nextSteps} />
           </div>
         )}
       </div>
+
+      <FaqAccordion items={DESCRIPTIVE_FAQS} />
     </div>
   );
 }

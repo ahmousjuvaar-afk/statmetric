@@ -3,7 +3,21 @@ import { SeoHead } from '../components/SeoHead';
 import { ToolIcon } from '../components/ToolIcon';
 import { NextStepCard } from '../components/NextStepCard';
 import { StepsExplanation } from '../components/StepsExplanation';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { calculateBinomial, calculatePoisson, calculateBayes } from '../lib/statistics/binomial';
+
+const BINOMIAL_FAQS = [
+  {
+    question: 'When should I use Binomial vs. Poisson probability?',
+    answer:
+      'Use Binomial when you have a fixed number of independent trials n and constant success probability p. Use Poisson when counting random events arriving in a continuous interval of time or space at an average rate λ.',
+  },
+  {
+    question: 'What does Bayes’ Theorem calculate?',
+    answer:
+      'Bayes’ theorem updates a prior baseline probability P(A) after observing new evidence B with known sensitivity P(B|A) and false-positive rate P(B|¬A), returning the posterior probability P(A|B).',
+  },
+];
 
 export function BinomialDistPage() {
   const [probType, setProbType] = useState<'binomial' | 'poisson' | 'bayes'>('binomial');
@@ -91,6 +105,13 @@ export function BinomialDistPage() {
         description="Free online discrete probability calculator. Compute Binomial P(X=k) & cumulative probabilities, Poisson rates, and Bayes' theorem posterior odds."
         path="/calculators/binomial-distribution"
         schemaType="WebApplication"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Calculators', path: '/calculators' },
+          { name: 'Probability', path: '/calculators/probability' },
+          { name: 'Binomial & Poisson', path: '/calculators/binomial-distribution' },
+        ]}
+        faqItems={BINOMIAL_FAQS}
       />
 
       {/* Hero Header with ToolIcon */}
@@ -501,7 +522,7 @@ export function BinomialDistPage() {
       )}
 
       {/* Next Steps */}
-      <div className="mt-8">
+      <div className="mt-8 space-y-6">
         <NextStepCard
           options={[
             {
@@ -524,6 +545,7 @@ export function BinomialDistPage() {
             },
           ]}
         />
+        <FaqAccordion items={BINOMIAL_FAQS} />
       </div>
     </div>
   );

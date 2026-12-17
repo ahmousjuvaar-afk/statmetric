@@ -4,12 +4,26 @@ import { ReportBox } from '../components/ReportBox';
 import { StepsExplanation } from '../components/StepsExplanation';
 import { NextStepCard, NextStepOption } from '../components/NextStepCard';
 import { LearnVerifyBox } from '../components/LearnVerifyBox';
+import { FaqAccordion } from '../components/FaqAccordion';
 import {
   calculateFinalExamNeeded,
   calculateWeightedGrade,
   GradeCategory,
 } from '../lib/education/gradeCalculator';
 import { Target, CheckCircle2, AlertTriangle, RotateCcw, Plus, Trash2, Printer } from 'lucide-react';
+
+const GRADE_FAQS = [
+  {
+    question: 'What if the required final exam score exceeds 100%?',
+    answer:
+      'If the required exam score exceeds 100%, reaching your target grade is mathematically impossible without extra credit, curved grading, or dropping a lowest homework score.',
+  },
+  {
+    question: 'How does the Weighted Course Grade mode work when syllabus weights do not sum to 100%?',
+    answer:
+      'Mid-semester syllabus grades often sum to less than 100% before the final exam occurs. Weighted mode divides earned points by total completed weights so you see your live standing.',
+  },
+];
 
 export function GradeCalculatorPage() {
   const [tab, setTab] = useState<'final_exam' | 'weighted'>('final_exam');
@@ -123,8 +137,10 @@ export function GradeCalculatorPage() {
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Calculators', path: '/calculators' },
+          { name: 'Education', path: '/calculators/education' },
           { name: 'Grade Calculator', path: '/calculators/grade-calculator' },
         ]}
+        faqItems={GRADE_FAQS}
       />
 
       {/* Breadcrumb */}
@@ -510,6 +526,7 @@ export function GradeCalculatorPage() {
           </div>
         </div>
       )}
+      <FaqAccordion items={GRADE_FAQS} />
     </div>
   );
 }

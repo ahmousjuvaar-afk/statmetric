@@ -3,7 +3,21 @@ import { SeoHead } from '../components/SeoHead';
 import { ToolIcon } from '../components/ToolIcon';
 import { NextStepCard } from '../components/NextStepCard';
 import { StepsExplanation } from '../components/StepsExplanation';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { simplifyRatio, solveProportion } from '../lib/math/ratios';
+
+const RATIO_FAQS = [
+  {
+    question: 'How do you simplify a ratio A:B or A:B:C?',
+    answer:
+      'Divide every term in the ratio by their Greatest Common Divisor (GCD). If any terms are decimals, StatMetric scales all terms to integers first before dividing by the GCD.',
+  },
+  {
+    question: 'How do you solve for an unknown term in a proportion A/B = C/D?',
+    answer:
+      'Apply cross-multiplication (A × D = B × C) and divide by the opposing known coefficient. Leave any one of the four fields empty to solve for it automatically.',
+  },
+];
 
 export function RatioCalcPage() {
   const [tab, setTab] = useState<'simplify' | 'proportion'>('simplify');
@@ -73,6 +87,13 @@ export function RatioCalcPage() {
         description="Free ratio & proportion calculator. Simplify ratios A:B:C, find equivalent ratios, and solve proportion equations A/B = C/D using cross-multiplication."
         path="/calculators/ratio-calculator"
         schemaType="WebApplication"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Calculators', path: '/calculators' },
+          { name: 'Mathematics', path: '/calculators/mathematics' },
+          { name: 'Ratio & Proportion', path: '/calculators/ratio-calculator' },
+        ]}
+        faqItems={RATIO_FAQS}
       />
 
       {/* Hero Header with ToolIcon */}
@@ -325,6 +346,9 @@ export function RatioCalcPage() {
             },
           ]}
         />
+      </div>
+      <div className="mt-6">
+        <FaqAccordion items={RATIO_FAQS} />
       </div>
     </div>
   );

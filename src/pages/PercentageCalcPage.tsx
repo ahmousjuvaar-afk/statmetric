@@ -3,7 +3,21 @@ import { SeoHead } from '../components/SeoHead';
 import { ToolIcon } from '../components/ToolIcon';
 import { NextStepCard } from '../components/NextStepCard';
 import { StepsExplanation } from '../components/StepsExplanation';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { calculatePercentage, PercentageMode } from '../lib/math/percentages';
+
+const PERCENTAGE_FAQS = [
+  {
+    question: 'What is the difference between percentage change and percentage difference?',
+    answer:
+      'Percentage change measures directional growth or decline from a starting baseline ((New − Old) / |Old| × 100%). Percentage difference compares two symmetric values relative to their average (|A − B| / [(A + B)/2] × 100%).',
+  },
+  {
+    question: 'How do I reverse a percentage increase or discount?',
+    answer:
+      'If a price increased by p%, divide the final amount by (1 + p/100) to recover the original base value—never simply subtract p% from the final total.',
+  },
+];
 
 export function PercentageCalcPage() {
   const [mode, setMode] = useState<PercentageMode>('percent_of');
@@ -62,6 +76,13 @@ export function PercentageCalcPage() {
         description="Free online percentage calculator. Calculate percentage of a number, percentage increase/decrease, percentage difference, and reverse original values."
         path="/calculators/percentage-calculator"
         schemaType="WebApplication"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Calculators', path: '/calculators' },
+          { name: 'Mathematics', path: '/calculators/mathematics' },
+          { name: 'Percentage Calculator', path: '/calculators/percentage-calculator' },
+        ]}
+        faqItems={PERCENTAGE_FAQS}
       />
 
       {/* Hero Header with ToolIcon */}
@@ -353,6 +374,9 @@ export function PercentageCalcPage() {
             },
           ]}
         />
+      </div>
+      <div className="mt-6">
+        <FaqAccordion items={PERCENTAGE_FAQS} />
       </div>
     </div>
   );

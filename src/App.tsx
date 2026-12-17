@@ -1,37 +1,84 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { RouterProvider, useRouter } from './lib/router';
 import { trackClarityEvent } from './lib/analytics/clarity';
+import { initGa4, trackGa4Event, trackGa4PageView } from './lib/analytics/ga4';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { SearchModal } from './components/SearchModal';
 import { HomePage } from './pages/HomePage';
-import { DirectoryPage } from './pages/DirectoryPage';
-import { PValuePage } from './pages/PValuePage';
-import { NormalDistPage } from './pages/NormalDistPage';
-import { StandardDevPage } from './pages/StandardDevPage';
-import { GpaCalculatorPage } from './pages/GpaCalculatorPage';
-import { GradeCalculatorPage } from './pages/GradeCalculatorPage';
-import { TTestPage } from './pages/TTestPage';
-import { ConfidenceIntervalPage } from './pages/ConfidenceIntervalPage';
-import { ZScorePage } from './pages/ZScorePage';
-import { DescriptiveStatsPage } from './pages/DescriptiveStatsPage';
-import { ScientificCalcPage } from './pages/ScientificCalcPage';
-import { FractionCalcPage } from './pages/FractionCalcPage';
-import { PercentageCalcPage } from './pages/PercentageCalcPage';
-import { RatioCalcPage } from './pages/RatioCalcPage';
-import { GraphingCalcPage } from './pages/GraphingCalcPage';
-import { UnitConverterPage } from './pages/UnitConverterPage';
-import { DateCalcPage } from './pages/DateCalcPage';
-import { BinomialDistPage } from './pages/BinomialDistPage';
-import { CorrelationPage } from './pages/CorrelationPage';
-import { AnovaPage } from './pages/AnovaPage';
-import { ChiSquarePage } from './pages/ChiSquarePage';
-import { SampleSizePage } from './pages/SampleSizePage';
-import { TestSelectorPage } from './pages/TestSelectorPage';
-import { GuidesPage } from './pages/GuidesPage';
-import { AboutPage } from './pages/AboutPage';
-import { LegalPage } from './pages/LegalPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+
+// Lazy-loaded route chunks for optimal code splitting
+const DirectoryPage = lazy(() => import('./pages/DirectoryPage').then((m) => ({ default: m.DirectoryPage })));
+const PValuePage = lazy(() => import('./pages/PValuePage').then((m) => ({ default: m.PValuePage })));
+const NormalDistPage = lazy(() => import('./pages/NormalDistPage').then((m) => ({ default: m.NormalDistPage })));
+const StandardDevPage = lazy(() => import('./pages/StandardDevPage').then((m) => ({ default: m.StandardDevPage })));
+const GpaCalculatorPage = lazy(() => import('./pages/GpaCalculatorPage').then((m) => ({ default: m.GpaCalculatorPage })));
+const GradeCalculatorPage = lazy(() => import('./pages/GradeCalculatorPage').then((m) => ({ default: m.GradeCalculatorPage })));
+const TTestPage = lazy(() => import('./pages/TTestPage').then((m) => ({ default: m.TTestPage })));
+const ConfidenceIntervalPage = lazy(() =>
+  import('./pages/ConfidenceIntervalPage').then((m) => ({ default: m.ConfidenceIntervalPage }))
+);
+const ZScorePage = lazy(() => import('./pages/ZScorePage').then((m) => ({ default: m.ZScorePage })));
+const DescriptiveStatsPage = lazy(() =>
+  import('./pages/DescriptiveStatsPage').then((m) => ({ default: m.DescriptiveStatsPage }))
+);
+const ScientificCalcPage = lazy(() =>
+  import('./pages/ScientificCalcPage').then((m) => ({ default: m.ScientificCalcPage }))
+);
+const FractionCalcPage = lazy(() => import('./pages/FractionCalcPage').then((m) => ({ default: m.FractionCalcPage })));
+const PercentageCalcPage = lazy(() =>
+  import('./pages/PercentageCalcPage').then((m) => ({ default: m.PercentageCalcPage }))
+);
+const RatioCalcPage = lazy(() => import('./pages/RatioCalcPage').then((m) => ({ default: m.RatioCalcPage })));
+const GraphingCalcPage = lazy(() => import('./pages/GraphingCalcPage').then((m) => ({ default: m.GraphingCalcPage })));
+const UnitConverterPage = lazy(() =>
+  import('./pages/UnitConverterPage').then((m) => ({ default: m.UnitConverterPage }))
+);
+const DateCalcPage = lazy(() => import('./pages/DateCalcPage').then((m) => ({ default: m.DateCalcPage })));
+const BinomialDistPage = lazy(() => import('./pages/BinomialDistPage').then((m) => ({ default: m.BinomialDistPage })));
+const CorrelationPage = lazy(() => import('./pages/CorrelationPage').then((m) => ({ default: m.CorrelationPage })));
+const AnovaPage = lazy(() => import('./pages/AnovaPage').then((m) => ({ default: m.AnovaPage })));
+const ChiSquarePage = lazy(() => import('./pages/ChiSquarePage').then((m) => ({ default: m.ChiSquarePage })));
+const SampleSizePage = lazy(() => import('./pages/SampleSizePage').then((m) => ({ default: m.SampleSizePage })));
+const TestSelectorPage = lazy(() => import('./pages/TestSelectorPage').then((m) => ({ default: m.TestSelectorPage })));
+const BmiCalcPage = lazy(() => import('./pages/BmiCalcPage').then((m) => ({ default: m.BmiCalcPage })));
+const TdeeCalcPage = lazy(() => import('./pages/TdeeCalcPage').then((m) => ({ default: m.TdeeCalcPage })));
+const CompoundInterestPage = lazy(() =>
+  import('./pages/CompoundInterestPage').then((m) => ({ default: m.CompoundInterestPage }))
+);
+const LoanCalcPage = lazy(() => import('./pages/LoanCalcPage').then((m) => ({ default: m.LoanCalcPage })));
+const ProbabilityCalcPage = lazy(() =>
+  import('./pages/ProbabilityCalcPage').then((m) => ({ default: m.ProbabilityCalcPage }))
+);
+const OddsRatioPage = lazy(() => import('./pages/OddsRatioPage').then((m) => ({ default: m.OddsRatioPage })));
+const CronbachAlphaPage = lazy(() =>
+  import('./pages/CronbachAlphaPage').then((m) => ({ default: m.CronbachAlphaPage }))
+);
+const GuidesPage = lazy(() => import('./pages/GuidesPage').then((m) => ({ default: m.GuidesPage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const LegalPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+
+function PageSuspenseFallback() {
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 text-center">
+      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900" />
+      <p className="mt-3 text-xs font-medium text-slate-500">Loading workspace...</p>
+    </div>
+  );
+}
+
+const CATEGORY_SLUGS = new Set([
+  'research',
+  'statistics',
+  'probability',
+  'mathematics',
+  'finance',
+  'health',
+  'education',
+  'converters',
+  'date-time',
+]);
 
 function AppContent() {
   const { currentPath } = useRouter();
@@ -40,24 +87,41 @@ function AppContent() {
   const openSearch = () => setIsSearchOpen(true);
   const closeSearch = () => setIsSearchOpen(false);
 
-  // Router dispatcher
   const pathName = currentPath.split('?')[0];
   const lastTrackedPathRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (pathName.startsWith('/calculators/') && lastTrackedPathRef.current !== pathName) {
-      lastTrackedPathRef.current = pathName;
-      trackClarityEvent('calculator_opened');
-    } else if (!pathName.startsWith('/calculators/')) {
-      lastTrackedPathRef.current = pathName;
+    initGa4();
+  }, []);
+
+  useEffect(() => {
+    if (lastTrackedPathRef.current !== currentPath) {
+      lastTrackedPathRef.current = currentPath;
+      trackGa4PageView(currentPath);
+      if (pathName.startsWith('/calculators/') && !CATEGORY_SLUGS.has(pathName.replace('/calculators/', ''))) {
+        trackClarityEvent('calculator_opened');
+        trackGa4Event('calculator_opened', { calculator_path: pathName });
+      }
     }
-  }, [pathName]);
+  }, [currentPath, pathName]);
+
   const renderPage = () => {
+    if (pathName === '/') {
+      return <HomePage onOpenSearch={openSearch} />;
+    }
+
+    if (pathName === '/calculators') {
+      return <DirectoryPage />;
+    }
+
+    if (pathName.startsWith('/calculators/')) {
+      const slug = pathName.replace('/calculators/', '');
+      if (CATEGORY_SLUGS.has(slug)) {
+        return <DirectoryPage categorySlug={slug} />;
+      }
+    }
+
     switch (pathName) {
-      case '/':
-        return <HomePage onOpenSearch={openSearch} />;
-      case '/calculators':
-        return <DirectoryPage />;
       case '/calculators/p-value':
         return <PValuePage />;
       case '/calculators/normal-distribution':
@@ -102,6 +166,20 @@ function AppContent() {
         return <SampleSizePage />;
       case '/calculators/test-selector':
         return <TestSelectorPage />;
+      case '/calculators/bmi-calculator':
+        return <BmiCalcPage />;
+      case '/calculators/calorie-tdee-calculator':
+        return <TdeeCalcPage />;
+      case '/calculators/compound-interest-calculator':
+        return <CompoundInterestPage />;
+      case '/calculators/loan-calculator':
+        return <LoanCalcPage />;
+      case '/calculators/probability-calculator':
+        return <ProbabilityCalcPage />;
+      case '/calculators/odds-ratio-calculator':
+        return <OddsRatioPage />;
+      case '/calculators/cronbach-alpha-calculator':
+        return <CronbachAlphaPage />;
       case '/about':
         return <AboutPage />;
       case '/privacy':
@@ -109,7 +187,12 @@ function AppContent() {
       case '/terms':
         return <LegalPage mode="terms" />;
       default:
-        if (pathName.startsWith('/guides')) {
+        if (
+          pathName === '/guides' ||
+          pathName === '/guides/what-is-a-p-value' ||
+          pathName === '/guides/sample-vs-population' ||
+          pathName === '/guides/normal-distribution-guide'
+        ) {
           return <GuidesPage />;
         }
         return <NotFoundPage onOpenSearch={openSearch} />;
@@ -118,7 +201,6 @@ function AppContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      {/* Skip to Main Content Link for WCAG Accessibility */}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 z-50 px-4 py-2 bg-slate-900 text-white rounded-md text-xs font-semibold focus:outline-none"
@@ -129,7 +211,7 @@ function AppContent() {
       <Header />
 
       <main id="main-content" className="flex-1">
-        {renderPage()}
+        <Suspense fallback={<PageSuspenseFallback />}>{renderPage()}</Suspense>
       </main>
 
       <Footer />

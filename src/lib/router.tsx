@@ -3,6 +3,17 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 export type AppRoute =
   | '/'
   | '/calculators'
+  // Category Hubs
+  | '/calculators/research'
+  | '/calculators/statistics'
+  | '/calculators/probability'
+  | '/calculators/mathematics'
+  | '/calculators/finance'
+  | '/calculators/health'
+  | '/calculators/education'
+  | '/calculators/converters'
+  | '/calculators/date-time'
+  // Individual Calculators (29)
   | '/calculators/p-value'
   | '/calculators/normal-distribution'
   | '/calculators/standard-deviation'
@@ -25,6 +36,14 @@ export type AppRoute =
   | '/calculators/chi-square'
   | '/calculators/sample-size'
   | '/calculators/test-selector'
+  | '/calculators/bmi-calculator'
+  | '/calculators/compound-interest-calculator'
+  | '/calculators/loan-calculator'
+  | '/calculators/calorie-tdee-calculator'
+  | '/calculators/probability-calculator'
+  | '/calculators/odds-ratio-calculator'
+  | '/calculators/cronbach-alpha-calculator'
+  // Editorial & Info
   | '/guides'
   | '/guides/what-is-a-p-value'
   | '/guides/sample-vs-population'
@@ -48,30 +67,36 @@ export function useRouter() {
   return useContext(RouterContext);
 }
 
+export function normalizePathname(rawPath: string): string {
+  const [pathname, query] = rawPath.split('?');
+  const cleaned = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname || '/';
+  return query ? `${cleaned}?${query}` : cleaned;
+}
+
 export function RouterProvider({ children }: { children: React.ReactNode }) {
   const [currentPath, setCurrentPath] = useState<string>(() => {
     if (typeof window !== 'undefined') {
-      const path = window.location.pathname;
-      return path || '/';
+      return normalizePathname(`${window.location.pathname}${window.location.search}`);
     }
     return '/';
   });
 
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname || '/');
+      setCurrentPath(normalizePathname(`${window.location.pathname}${window.location.search}`));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const navigate = (path: string, options?: { replace?: boolean }) => {
+    const normalized = normalizePathname(path);
     if (options?.replace) {
-      window.history.replaceState({}, '', path);
+      window.history.replaceState({}, '', normalized);
     } else {
-      window.history.pushState({}, '', path);
+      window.history.pushState({}, '', normalized);
     }
-    setCurrentPath(path);
+    setCurrentPath(normalized);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

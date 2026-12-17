@@ -2,8 +2,22 @@ import { useState, useMemo, useRef } from 'react';
 import { SeoHead } from '../components/SeoHead';
 import { ToolIcon } from '../components/ToolIcon';
 import { NextStepCard } from '../components/NextStepCard';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { MathExpressionEvaluator } from '../lib/math/calculatorEngine';
 import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+
+const GRAPHING_FAQS = [
+  {
+    question: 'What function syntax does the Graphing Calculator support?',
+    answer:
+      'Enter algebraic expressions in terms of x using +, -, *, /, ^, parentheses, and math functions such as sin(x), cos(x), tan(x), sqrt(x), exp(x), and ln(x).',
+  },
+  {
+    question: 'How do I inspect exact coordinates along a plotted curve?',
+    answer:
+      'Move your cursor over the SVG coordinate grid to view the live crosshair (x, f(x)) readout at the top of the chart, or click Zoom In / Zoom Out to adjust bounds.',
+  },
+];
 
 export function GraphingCalcPage() {
   const [equationStr, setEquationStr] = useState('');
@@ -105,6 +119,13 @@ export function GraphingCalcPage() {
         description="Free online graphing calculator. Plot functions y = f(x), inspect coordinates, pan, zoom, and visualize mathematical curves interactively."
         path="/calculators/graphing-calculator"
         schemaType="WebApplication"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Calculators', path: '/calculators' },
+          { name: 'Mathematics', path: '/calculators/mathematics' },
+          { name: 'Graphing Calculator', path: '/calculators/graphing-calculator' },
+        ]}
+        faqItems={GRAPHING_FAQS}
       />
 
       {/* Hero Header with ToolIcon */}
@@ -354,6 +375,9 @@ export function GraphingCalcPage() {
             },
           ]}
         />
+      </div>
+      <div className="mt-6">
+        <FaqAccordion items={GRAPHING_FAQS} />
       </div>
     </div>
   );

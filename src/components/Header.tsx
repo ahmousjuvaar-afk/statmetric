@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useRouter, Link } from '../lib/router';
 import { Search, Menu, X } from 'lucide-react';
 import { SearchModal } from './SearchModal';
-import { ToolIcon } from './ToolIcon';
 import { StatMetricLogo } from './StatMetricLogo';
 
 export function Header() {
@@ -12,26 +11,25 @@ export function Header() {
 
   const navLinks = [
     { label: 'Calculators', path: '/calculators' },
-    { label: 'Mathematics', path: '/calculators?cat=Mathematics' },
-    { label: 'Statistics', path: '/calculators?cat=Statistics' },
-    { label: 'Research', path: '/calculators?cat=Research' },
-    { label: 'Education', path: '/calculators?cat=Education' },
-    { label: 'Converters', path: '/calculators?cat=Converters' },
+    { label: 'Research', path: '/calculators/research' },
+    { label: 'Statistics', path: '/calculators/statistics' },
+    { label: 'Finance', path: '/calculators/finance' },
+    { label: 'Health', path: '/calculators/health' },
+    { label: 'Math', path: '/calculators/mathematics' },
     { label: 'Guides', path: '/guides' },
     { label: 'About', path: '/about' },
   ];
 
+  const cleanCurrentPath = currentPath.split('?')[0];
+
   const isActive = (path: string) => {
-    if (path.includes('?')) {
-      return currentPath === path;
-    }
     if (path === '/calculators') {
-      return (currentPath === '/calculators' || currentPath === '/calculators/');
+      return cleanCurrentPath === '/calculators';
     }
     if (path === '/guides') {
-      return currentPath.startsWith('/guides');
+      return cleanCurrentPath.startsWith('/guides');
     }
-    return currentPath === path;
+    return cleanCurrentPath === path;
   };
 
   return (
@@ -39,17 +37,17 @@ export function Header() {
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Logo & Brand */}
-          <Link to="/" className="flex items-center gap-2.5 group" aria-label="StatMetric Home">
+          <Link to="/" className="flex items-center gap-2.5 group shrink-0" aria-label="StatMetric Home">
             <StatMetricLogo variant="full" size="md" />
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
+          <nav className="hidden lg:flex items-center gap-5 text-sm font-medium">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
-                className={`transition-colors py-1 ${
+                className={`transition-colors py-1 whitespace-nowrap ${
                   isActive(link.path)
                     ? 'text-slate-950 font-semibold border-b-2 border-slate-900'
                     : 'text-slate-600 hover:text-slate-950'
@@ -63,6 +61,7 @@ export function Header() {
           {/* Search Trigger & Mobile Menu Toggle */}
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => setIsSearchOpen(true)}
               className="flex items-center gap-2 px-3 py-1.5 text-xs text-slate-500 bg-slate-100 hover:bg-slate-200/80 rounded-md border border-slate-200/80 transition-colors"
               aria-label="Search calculators and guides"
@@ -76,8 +75,9 @@ export function Header() {
             </button>
 
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md"
+              className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md"
               aria-label="Toggle navigation menu"
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -87,7 +87,7 @@ export function Header() {
 
         {/* Mobile Dropdown Nav */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
+          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
@@ -106,62 +106,25 @@ export function Header() {
               <span className="block px-3 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">
                 Popular Tools
               </span>
-              <Link
-                to="/calculators/p-value"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-3 py-1.5 text-sm text-slate-700 hover:text-slate-900"
-              >
-                P-Value Calculator (Z, t, χ², F)
-              </Link>
-              <Link
-                to="/calculators/t-test"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-3 py-1.5 text-sm text-slate-700 hover:text-slate-900"
-              >
-                Two-Sample T-Test Calculator
-              </Link>
-              <Link
-                to="/calculators/confidence-interval"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-3 py-1.5 text-sm text-slate-700 hover:text-slate-900"
-              >
-                Confidence Interval Calculator
-              </Link>
-              <Link
-                to="/calculators/normal-distribution"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-3 py-1.5 text-sm text-slate-700 hover:text-slate-900"
-              >
-                Normal Distribution (Bell Curve)
-              </Link>
-              <Link
-                to="/calculators/standard-deviation"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-3 py-1.5 text-sm text-slate-700 hover:text-slate-900"
-              >
-                Standard Deviation Calculator
-              </Link>
-              <Link
-                to="/calculators/gpa"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-3 py-1.5 text-sm text-slate-700 hover:text-slate-900"
-              >
-                GPA & CGPA Calculator
-              </Link>
-              <Link
-                to="/calculators/grade-calculator"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-3 py-1.5 text-sm text-slate-700 hover:text-slate-900"
-              >
-                Final Grade Calculator
-              </Link>
-              <Link
-                to="/calculators/descriptive-statistics"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="block px-3 py-1.5 text-sm text-slate-700 hover:text-slate-900"
-              >
-                Descriptive Statistics Suite
-              </Link>
+              {[
+                { label: 'P-Value Calculator', path: '/calculators/p-value' },
+                { label: 'T-Test (Independent & Paired)', path: '/calculators/t-test' },
+                { label: 'Odds Ratio & Risk Ratio', path: '/calculators/odds-ratio-calculator' },
+                { label: "Cronbach's Alpha", path: '/calculators/cronbach-alpha-calculator' },
+                { label: 'Compound Interest', path: '/calculators/compound-interest-calculator' },
+                { label: 'Loan & Amortization', path: '/calculators/loan-calculator' },
+                { label: 'BMI & TDEE Health', path: '/calculators/bmi-calculator' },
+                { label: 'Probability & Combinatorics', path: '/calculators/probability-calculator' },
+              ].map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block px-3 py-1.5 text-sm text-slate-700 hover:text-slate-900"
+                >
+                  {item.label}
+                </Link>
+              ))}
             </div>
           </div>
         )}

@@ -6,14 +6,14 @@ export function Footer() {
   return (
     <footer className="bg-slate-900 text-slate-400 text-xs border-t border-slate-800 no-print">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-10">
           {/* Brand & Purpose */}
-          <div className="md:col-span-1 space-y-3">
+          <div className="md:col-span-2 lg:col-span-1 space-y-3">
             <Link to="/" className="inline-block" aria-label="StatMetric Home">
               <StatMetricLogo variant="full" size="sm" inverted />
             </Link>
             <p className="text-slate-400 leading-relaxed">
-              Free, accurate statistical calculation platform designed for students, researchers, academics, and data analysts.
+              Free, accurate quantitative platform designed for students, researchers, analysts, and everyday calculations.
             </p>
             <div className="flex items-center gap-1.5 text-slate-300">
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -21,7 +21,7 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Primary Calculators */}
+          {/* Research & Statistics */}
           <div>
             <div className="font-semibold text-slate-200 text-sm mb-3">Statistics & Research</div>
             <ul className="space-y-2">
@@ -32,59 +32,59 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/calculators/t-test" className="hover:text-slate-100 transition-colors">
-                  Two-Sample T-Test (Welch & Equal)
+                  T-Test (Welch, Equal & Paired)
                 </Link>
               </li>
               <li>
                 <Link to="/calculators/confidence-interval" className="hover:text-slate-100 transition-colors">
-                  Confidence Interval Calculator
+                  Confidence Interval & Margin of Error
                 </Link>
               </li>
               <li>
-                <Link to="/calculators/normal-distribution" className="hover:text-slate-100 transition-colors">
-                  Normal Distribution (Bell Curve)
+                <Link to="/calculators/odds-ratio-calculator" className="hover:text-slate-100 transition-colors">
+                  Odds Ratio & Risk Ratio
                 </Link>
               </li>
               <li>
-                <Link to="/calculators/standard-deviation" className="hover:text-slate-100 transition-colors">
-                  Standard Deviation (Sample & Pop)
+                <Link to="/calculators/cronbach-alpha-calculator" className="hover:text-slate-100 transition-colors">
+                  Cronbach&apos;s Alpha Reliability
                 </Link>
               </li>
               <li>
-                <Link to="/calculators/z-score" className="hover:text-slate-100 transition-colors">
-                  Z-Score Calculator
+                <Link to="/calculators/correlation-regression" className="hover:text-slate-100 transition-colors">
+                  Correlation & Regression
                 </Link>
               </li>
               <li>
-                <Link to="/calculators/descriptive-statistics" className="hover:text-slate-100 transition-colors">
-                  Descriptive Statistics Suite
+                <Link to="/calculators/probability-calculator" className="hover:text-slate-100 transition-colors">
+                  Probability & Combinatorics
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Education & Mathematics */}
+          {/* Math, Finance & Health */}
           <div>
-            <div className="font-semibold text-slate-200 text-sm mb-3">Math & Converters</div>
+            <div className="font-semibold text-slate-200 text-sm mb-3">Math, Finance & Health</div>
             <ul className="space-y-2">
               <li>
-                <Link to="/calculators/scientific-calculator" className="hover:text-slate-100 transition-colors">
-                  Scientific Calculator (Trig, Logs)
+                <Link to="/calculators/compound-interest-calculator" className="hover:text-slate-100 transition-colors">
+                  Compound Interest Calculator
                 </Link>
               </li>
               <li>
-                <Link to="/calculators/fraction-calculator" className="hover:text-slate-100 transition-colors">
-                  Fraction Calculator (Mixed & LCD)
+                <Link to="/calculators/loan-calculator" className="hover:text-slate-100 transition-colors">
+                  Loan & Amortization Calculator
                 </Link>
               </li>
               <li>
-                <Link to="/calculators/percentage-calculator" className="hover:text-slate-100 transition-colors">
-                  Percentage Calculator (5 Modes)
+                <Link to="/calculators/bmi-calculator" className="hover:text-slate-100 transition-colors">
+                  BMI Calculator (Metric & US)
                 </Link>
               </li>
               <li>
-                <Link to="/calculators/unit-converter" className="hover:text-slate-100 transition-colors">
-                  Unit Converter Suite (8 Domains)
+                <Link to="/calculators/calorie-tdee-calculator" className="hover:text-slate-100 transition-colors">
+                  Calorie / TDEE Calculator
                 </Link>
               </li>
               <li>
@@ -94,12 +94,12 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/calculators/gpa" className="hover:text-slate-100 transition-colors">
-                  GPA & CGPA Calculator (4.0 & 5.0)
+                  GPA & CGPA Calculator
                 </Link>
               </li>
               <li>
-                <Link to="/calculators" className="text-sky-400 hover:text-sky-300 transition-colors inline-flex items-center gap-1 font-medium pt-2">
-                  Browse All Categories →
+                <Link to="/calculators" className="text-sky-400 hover:text-sky-300 transition-colors inline-flex items-center gap-1 font-medium pt-1">
+                  Browse All 29 Calculators →
                 </Link>
               </li>
             </ul>

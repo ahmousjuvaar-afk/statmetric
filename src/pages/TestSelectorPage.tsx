@@ -3,8 +3,22 @@ import { SeoHead } from '../components/SeoHead';
 import { ToolIcon } from '../components/ToolIcon';
 import { Link } from '../lib/router';
 import { NextStepCard } from '../components/NextStepCard';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { getRecommendedTest, SelectorDecision } from '../lib/research/testSelectorData';
 import { ArrowRight, CheckCircle2, AlertTriangle, BookOpen } from 'lucide-react';
+
+const SELECTOR_FAQS = [
+  {
+    question: 'When should I pick a non-parametric test instead of a t-test or ANOVA?',
+    answer:
+      'Use non-parametric rank tests (such as Mann-Whitney U, Wilcoxon signed-rank, or Kruskal-Wallis) when outcomes are ordinal, severely skewed with small samples, or contain extreme outliers that violate normality.',
+  },
+  {
+    question: 'What is the difference between paired/repeated groups and independent groups?',
+    answer:
+      'Independent groups consist of separate participants in each condition (e.g., Control vs. Treatment). Paired/repeated measurements measure the same participant before and after an intervention or across matched pairs.',
+  },
+];
 
 export function TestSelectorPage() {
   const [decision, setDecision] = useState<SelectorDecision>({
@@ -23,6 +37,13 @@ export function TestSelectorPage() {
         description="Interactive statistical test selection wizard. Answer 4 simple questions about your data type, groups, and research design to find the right statistical test."
         path="/calculators/test-selector"
         schemaType="WebApplication"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Calculators', path: '/calculators' },
+          { name: 'Research', path: '/calculators/research' },
+          { name: 'Statistical Test Selector', path: '/calculators/test-selector' },
+        ]}
+        faqItems={SELECTOR_FAQS}
       />
 
       {/* Hero Header with ToolIcon */}
@@ -240,6 +261,9 @@ export function TestSelectorPage() {
           },
         ]}
       />
+      <div className="mt-6">
+        <FaqAccordion items={SELECTOR_FAQS} />
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { Link, useRouter } from '../lib/router';
 import { SeoHead } from '../components/SeoHead';
-import { BookOpen, ArrowRight, ArrowLeft } from 'lucide-react';
+import { ArrowRight, ArrowLeft } from 'lucide-react';
 
 export function GuidesPage() {
   const { currentPath } = useRouter();

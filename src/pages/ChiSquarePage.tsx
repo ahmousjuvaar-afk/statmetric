@@ -4,8 +4,24 @@ import { ToolIcon } from '../components/ToolIcon';
 import { NextStepCard } from '../components/NextStepCard';
 import { ReportBox } from '../components/ReportBox';
 import { StepsExplanation } from '../components/StepsExplanation';
+import { LearnVerifyBox } from '../components/LearnVerifyBox';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { calculateChiSquareIndependence } from '../lib/statistics/chisquare';
+import { downloadCsvFile } from '../lib/export/reportExport';
 import { RotateCcw } from 'lucide-react';
+
+const CHISQUARE_FAQS = [
+  {
+    question: 'When should expected cell counts be checked in a Chi-Square test?',
+    answer:
+      'Standard Pearson Chi-Square assumptions expect no cells with expected frequency < 1 and at least 80% of cells with expected frequency ≥ 5. For sparse 2×2 tables, check our Odds Ratio & Fisher Exact calculator.',
+  },
+  {
+    question: 'What is Cramér’s V?',
+    answer:
+      'Cramér’s V normalizes the χ² statistic onto a 0 to 1 scale so effect strength can be compared across different sample sizes and contingency table dimensions.',
+  },
+];
 
 export function ChiSquarePage() {
   const [rows, setRows] = useState(2);
@@ -90,12 +106,36 @@ export function ChiSquarePage() {
     }
   }, [numericGrid, alpha, hasEnteredData, totalN]);
 
+  const handleExportCsv = () => {
+    if (!result.data) return;
+    const rowsCsv = numericGrid.flatMap((row, r) =>
+      row.map((obs, c) => [
+        rowLabels[r] || `Row ${r + 1}`,
+        colLabels[c] || `Col ${c + 1}`,
+        obs,
+        result.data!.expectedMatrix[r][c].toFixed(4),
+      ])
+    );
+    downloadCsvFile(
+      'statmetric-chisquare-table.csv',
+      ['Row', 'Column', 'Observed Frequency', 'Expected Frequency'],
+      rowsCsv
+    );
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
       <SeoHead
-        title="Chi-Square Test Calculator - Independence & Contingency Tables | StatMetric"
-        description="Free Chi-Square test calculator. Compute χ² test of independence for 2x2 and rx c contingency tables with expected counts, p-value, Cramér's V, and APA 7 report."
+        title="Chi-Square Test Calculator — Contingency Tables & Cramér's V"
+        description="Free Chi-Square test calculator. Compute χ² test of independence for 2x2 and r×c contingency tables with expected counts, p-value, Cramér's V, CSV export, and APA 7 report."
         path="/calculators/chi-square"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Calculators', path: '/calculators' },
+          { name: 'Research', path: '/calculators/research' },
+          { name: 'Chi-Square Test', path: '/calculators/chi-square' },
+        ]}
+        faqItems={CHISQUARE_FAQS}
         schemaType="WebApplication"
       />
 
@@ -267,7 +307,12 @@ export function ChiSquarePage() {
               </div>
 
               {/* APA Report Box */}
-              <ReportBox apaString={result.data.apaReport} contextNote="Formatted according to APA 7th Edition style." />
+              <ReportBox
+                apaString={result.data.apaReport}
+                contextNote="Formatted according to APA 7th Edition style."
+                onDownloadCsv={handleExportCsv}
+                csvLabel="Export Frequencies CSV"
+              />
             </>
           ) : (
             <div className="p-6 bg-slate-50 border border-dashed border-slate-200 rounded-xl text-center text-slate-500 space-y-2">
@@ -300,15 +345,35 @@ export function ChiSquarePage() {
         ]}
       />
 
+      <div className="mt-6">
+        <LearnVerifyBox
+          learnNotes={{
+            concept:
+              'The Chi-Square test of independence tests whether two categorical variables have statistically different frequency distributions than expected by chance alone.',
+            intuition:
+              'Each cell compares Observed count (O) against Expected count (E = RowTotal × ColTotal / N). Larger discrepancies increase χ².',
+            formulaBreakdown: 'χ² = Σ [(O − E)² / E], df = (rows − 1)(cols − 1).',
+            commonTrap:
+              'Entering percentages instead of raw integer counts. Chi-Square requires raw frequency counts because sample size N drives statistical power.',
+          }}
+          manualCheckSteps={[
+            'Sum each row, each column, and the grand total N.',
+            'Compute expected frequency E_ij = (RowTotal_i × ColTotal_j) / N for every cell.',
+            'Sum (O_ij − E_ij)² / E_ij across all cells to obtain χ².',
+            'Look up the right-tail p-value using df = (r − 1)(c − 1).',
+          ]}
+        />
+      </div>
+
       {/* Next Steps */}
       <div className="mt-8">
         <NextStepCard
           options={[
             {
-              prompt: 'Compare means between 3+ groups?',
-              toolName: 'One-Way ANOVA Calculator',
-              path: '/calculators/anova',
-              description: 'Omnibus test for difference in continuous treatment group averages.',
+              prompt: 'Need Odds Ratio & Risk Ratio for a 2×2 cohort/case-control table?',
+              toolName: 'Odds Ratio & Risk Ratio Calculator',
+              path: '/calculators/odds-ratio-calculator',
+              description: 'Compute OR, RR, 95% confidence intervals, and Fisher exact p-value.',
             },
             {
               prompt: 'Need to compute exact p-values for distribution test stats?',
@@ -325,6 +390,8 @@ export function ChiSquarePage() {
           ]}
         />
       </div>
+
+      <FaqAccordion items={CHISQUARE_FAQS} />
     </div>
   );
 }

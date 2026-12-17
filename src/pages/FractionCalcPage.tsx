@@ -3,8 +3,22 @@ import { SeoHead } from '../components/SeoHead';
 import { ToolIcon } from '../components/ToolIcon';
 import { NextStepCard } from '../components/NextStepCard';
 import { StepsExplanation } from '../components/StepsExplanation';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { calculateFractions, FractionOperation } from '../lib/math/fractions';
 import { RotateCcw } from 'lucide-react';
+
+const FRACTION_FAQS = [
+  {
+    question: 'How are fraction results simplified automatically?',
+    answer:
+      'StatMetric computes the Greatest Common Divisor (GCD) of the resulting numerator and denominator using Euclid’s algorithm, dividing both to express the answer in lowest reduced terms alongside any mixed number.',
+  },
+  {
+    question: 'How do you divide one fraction by another?',
+    answer:
+      'Dividing by c/d is mathematically identical to multiplying by its reciprocal d/c: (a/b) ÷ (c/d) = (a × d) / (b × c), then reducing by the GCD.',
+  },
+];
 
 export function FractionCalcPage() {
   const [num1, setNum1] = useState('');
@@ -59,6 +73,13 @@ export function FractionCalcPage() {
         description="Free fraction calculator with step-by-step solutions. Add, subtract, multiply, divide, simplify improper fractions, and convert to mixed numbers."
         path="/calculators/fraction-calculator"
         schemaType="WebApplication"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Calculators', path: '/calculators' },
+          { name: 'Mathematics', path: '/calculators/mathematics' },
+          { name: 'Fraction Calculator', path: '/calculators/fraction-calculator' },
+        ]}
+        faqItems={FRACTION_FAQS}
       />
 
       {/* Hero Header with ToolIcon */}
@@ -249,6 +270,9 @@ export function FractionCalcPage() {
             },
           ]}
         />
+      </div>
+      <div className="mt-6">
+        <FaqAccordion items={FRACTION_FAQS} />
       </div>
     </div>
   );

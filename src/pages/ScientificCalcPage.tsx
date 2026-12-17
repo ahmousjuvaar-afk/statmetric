@@ -3,8 +3,22 @@ import { SeoHead } from '../components/SeoHead';
 import { ToolIcon } from '../components/ToolIcon';
 import { NextStepCard } from '../components/NextStepCard';
 import { StepsExplanation } from '../components/StepsExplanation';
+import { FaqAccordion } from '../components/FaqAccordion';
 import { MathExpressionEvaluator, AngleMode } from '../lib/math/calculatorEngine';
 import { Delete, RotateCcw, Copy, Check } from 'lucide-react';
+
+const SCIENTIFIC_FAQS = [
+  {
+    question: 'Does the Scientific Calculator support Degree and Radian trigonometric modes?',
+    answer:
+      'Yes. Toggle DEG or RAD at the top of the keypad before evaluating sin(), cos(), tan(), asin(), acos(), or atan().',
+  },
+  {
+    question: 'How does the expression engine evaluate formulas safely?',
+    answer:
+      'StatMetric parses expressions via a custom tokenizer and shunting-yard / recursive evaluator supporting PEMDAS operator precedence, exponents, factorials, and constants π and e without unsafe JavaScript eval().',
+  },
+];
 
 export function ScientificCalcPage() {
   const [expression, setExpression] = useState('');
@@ -63,6 +77,13 @@ export function ScientificCalcPage() {
         description="Free online scientific calculator with arithmetic, powers, roots, trigonometry, logs, factorial, and constants. Supports Degree and Radian modes."
         path="/calculators/scientific-calculator"
         schemaType="WebApplication"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Calculators', path: '/calculators' },
+          { name: 'Mathematics', path: '/calculators/mathematics' },
+          { name: 'Scientific Calculator', path: '/calculators/scientific-calculator' },
+        ]}
+        faqItems={SCIENTIFIC_FAQS}
       />
 
       {/* Hero Header with ToolIcon */}
@@ -312,6 +333,9 @@ export function ScientificCalcPage() {
             },
           ]}
         />
+      </div>
+      <div className="mt-6">
+        <FaqAccordion items={SCIENTIFIC_FAQS} />
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { ReportBox } from '../components/ReportBox';
 import { StepsExplanation } from '../components/StepsExplanation';
 import { NextStepCard, NextStepOption } from '../components/NextStepCard';
 import { LearnVerifyBox } from '../components/LearnVerifyBox';
+import { FaqAccordion } from '../components/FaqAccordion';
 import {
   GpaScaleType,
   CourseEntry,
@@ -11,6 +12,19 @@ import {
   calculateSemesterGpa,
 } from '../lib/education/gpa';
 import { Plus, Trash2, RotateCcw, Printer, Copy, Check, GraduationCap, Award } from 'lucide-react';
+
+const GPA_FAQS = [
+  {
+    question: 'How is cumulative CGPA calculated across multiple semesters?',
+    answer:
+      'Multiply your prior cumulative GPA by prior graded credits, add your new semester quality points, and divide the sum by (prior credits + new semester credits).',
+  },
+  {
+    question: 'Do Pass/Fail or non-credit courses affect my GPA?',
+    answer:
+      'No. Pass/Fail, Satisfactory/Unsatisfactory, and audited credits typically carry zero grade-point weight and are excluded from GPA denominators.',
+  },
+];
 
 export function GpaCalculatorPage() {
   const [scale, setScale] = useState<GpaScaleType>('4.0');
@@ -136,8 +150,10 @@ export function GpaCalculatorPage() {
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Calculators', path: '/calculators' },
+          { name: 'Education', path: '/calculators/education' },
           { name: 'GPA Calculator', path: '/calculators/gpa' },
         ]}
+        faqItems={GPA_FAQS}
       />
 
       {/* Breadcrumbs */}
@@ -500,6 +516,7 @@ export function GpaCalculatorPage() {
           <NextStepCard options={nextSteps} />
         </div>
       </div>
+      <FaqAccordion items={GPA_FAQS} />
     </div>
   );
 }

@@ -1,12 +1,15 @@
 import { useEffect } from 'react';
 
+export const CANONICAL_ORIGIN = 'https://statmetric.org';
+
 interface SeoProps {
   title: string;
   description: string;
   path: string;
   breadcrumbs?: { name: string; path: string }[];
-  schemaType?: 'WebApplication' | 'Article' | 'WebSite';
+  schemaType?: 'WebApplication' | 'Article' | 'WebSite' | 'CollectionPage';
   faqItems?: { question: string; answer: string }[];
+  noIndex?: boolean;
 }
 
 export function SeoHead({
@@ -16,22 +19,13 @@ export function SeoHead({
   breadcrumbs,
   schemaType = 'WebApplication',
   faqItems,
+  noIndex = false,
 }: SeoProps) {
   useEffect(() => {
     // 1. Update Document Title cleanly
     const fullTitle = title.includes('StatMetric') ? title : `${title} | StatMetric`;
     document.title = fullTitle;
 
-    // 2. Update Meta Description
-    let metaDesc = document.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.setAttribute('name', 'description');
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.setAttribute('content', description);
-
-    // 3. Update OpenGraph Tags
     const setMetaTag = (attr: string, key: string, content: string) => {
       let el = document.querySelector(`meta[${attr}="${key}"]`);
       if (!el) {
@@ -42,76 +36,99 @@ export function SeoHead({
       el.setAttribute('content', content);
     };
 
-    const currentOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://statmetric.org';
-    const canonicalUrl = `${currentOrigin}${path}`;
-    const ogImageUrl = `${currentOrigin}/og-image.svg`;
+    // 2. Meta Description & Robots
+    setMetaTag('name', 'description', description);
+    setMetaTag('name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
 
+    const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    const canonicalUrl = `${CANONICAL_ORIGIN}${normalizedPath === '/' ? '' : normalizedPath}`;
+    const ogImageUrl = `${CANONICAL_ORIGIN}/og-image.svg`;
+
+    // 3. OpenGraph Tags (always anchored to canonical domain https://statmetric.org)
     setMetaTag('property', 'og:title', fullTitle);
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:url', canonicalUrl);
     setMetaTag('property', 'og:site_name', 'StatMetric');
-    setMetaTag('property', 'og:type', schemaType === 'WebSite' ? 'website' : 'article');
+    setMetaTag(
+      'property',
+      'og:type',
+      schemaType === 'WebSite' || schemaType === 'CollectionPage' ? 'website' : 'article'
+    );
     setMetaTag('property', 'og:image', ogImageUrl);
 
-    // 4. Update Twitter Cards
+    // 4. Twitter Cards
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:title', fullTitle);
     setMetaTag('name', 'twitter:description', description);
     setMetaTag('name', 'twitter:image', ogImageUrl);
 
-    // 5. Update Canonical Link
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement('link');
+    // 5. Update Canonical Link (remove canonical on noindex 404 routes)
+    const existingCanonical = document.querySelector('link[rel="canonical"]');
+    if (noIndex) {
+      if (existingCanonical) existingCanonical.remove();
+    } else {
+      const canonical = existingCanonical || document.createElement('link');
       canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
+      canonical.setAttribute('href', canonicalUrl);
+      if (!existingCanonical) document.head.appendChild(canonical);
     }
-    canonical.setAttribute('href', canonicalUrl);
 
-    // 6. Inject Structured Data JSON-LD
+    // 6. Structured Data JSON-LD
     const schemas: Record<string, unknown>[] = [];
-
-    // Organization Schema
     const orgSchema = {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'StatMetric',
-      url: currentOrigin,
-      logo: `${currentOrigin}/favicon.svg`,
+      url: CANONICAL_ORIGIN,
+      logo: `${CANONICAL_ORIGIN}/favicon.svg`,
       description: 'Open quantitative computing & research toolkit.',
     };
 
-    if (schemaType === 'WebSite') {
-      schemas.push({
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: 'StatMetric',
-        url: currentOrigin,
-        description,
-        publisher: orgSchema,
-      });
-      schemas.push(orgSchema);
-    } else if (schemaType === 'WebApplication') {
-      schemas.push({
-        '@context': 'https://schema.org',
-        '@type': 'WebApplication',
-        name: title.replace(/ \| StatMetric.*$/, ''),
-        applicationCategory: 'EducationalApplication',
-        operatingSystem: 'All',
-        url: canonicalUrl,
-        description,
-        isAccessibleForFree: true,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-        },
-        publisher: orgSchema,
-      });
+    if (!noIndex) {
+      if (schemaType === 'WebSite') {
+        schemas.push({
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'StatMetric',
+          url: CANONICAL_ORIGIN,
+          description,
+          publisher: orgSchema,
+        });
+        schemas.push(orgSchema);
+      } else if (schemaType === 'CollectionPage') {
+        schemas.push({
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: title.replace(/ \| StatMetric.*$/, ''),
+          url: canonicalUrl,
+          description,
+          isPartOf: {
+            '@type': 'WebSite',
+            name: 'StatMetric',
+            url: CANONICAL_ORIGIN,
+          },
+        });
+      } else if (schemaType === 'WebApplication') {
+        schemas.push({
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: title.replace(/ \| StatMetric.*$/, ''),
+          applicationCategory: 'EducationalApplication',
+          operatingSystem: 'All',
+          url: canonicalUrl,
+          description,
+          isAccessibleForFree: true,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+          },
+          publisher: orgSchema,
+        });
+      }
     }
 
-    // Breadcrumbs Schema
-    if (breadcrumbs && breadcrumbs.length > 0) {
+    if (!noIndex && breadcrumbs && breadcrumbs.length > 0) {
       schemas.push({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
@@ -119,13 +136,12 @@ export function SeoHead({
           '@type': 'ListItem',
           position: idx + 1,
           name: crumb.name,
-          item: `${currentOrigin}${crumb.path}`,
+          item: `${CANONICAL_ORIGIN}${crumb.path === '/' ? '' : crumb.path}`,
         })),
       });
     }
 
-    // FAQ Schema
-    if (faqItems && faqItems.length > 0) {
+    if (!noIndex && faqItems && faqItems.length > 0) {
       schemas.push({
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
@@ -140,7 +156,6 @@ export function SeoHead({
       });
     }
 
-    // Remove existing dynamic script
     const existingScript = document.getElementById('statmetric-jsonld');
     if (existingScript) {
       existingScript.remove();
@@ -160,7 +175,7 @@ export function SeoHead({
         scriptToRemove.remove();
       }
     };
-  }, [title, description, path, breadcrumbs, schemaType, faqItems]);
+  }, [title, description, path, breadcrumbs, schemaType, faqItems, noIndex]);
 
   return null;
 }
