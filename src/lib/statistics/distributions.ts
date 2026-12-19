@@ -26,47 +26,43 @@ export function normalPdfGeneral(x: number, mu: number, sigma: number): number {
 }
 
 /**
- * High-accuracy Error Function erf(x) using Chebyshev approximation.
- * Maximum error < 1.5e-7 (or better via 10-term coefficients).
+ * High-accuracy Error Function erf(x) = sign(x) * P(1/2, x^2)
+ * Uses regularized incomplete gamma for full double-precision accuracy.
  */
 export function erf(x: number): number {
-  // Abramowitz & Stegun 7.1.26
+  if (isNaN(x)) return NaN;
+  if (x === Infinity) return 1;
+  if (x === -Infinity) return -1;
+  if (x === 0) return 0;
   const sign = x >= 0 ? 1 : -1;
-  const absX = Math.abs(x);
-
-  const p = 0.3275911;
-  const a1 = 0.254829592;
-  const a2 = -0.284496736;
-  const a3 = 1.421413741;
-  const a4 = -1.453152027;
-  const a5 = 1.061405429;
-
-  const t = 1.0 / (1.0 + p * absX);
-  const poly = ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t;
-  const result = 1.0 - poly * Math.exp(-absX * absX);
-
-  return sign * result;
+  return sign * gammaInc(0.5, x * x);
 }
 
 /**
  * Complementary error function erfc(x) = 1 - erf(x)
+ * Evaluates upper tail Q(1/2, x^2) directly for x > 0 to avoid catastrophic cancellation.
  */
 export function erfc(x: number): number {
-  return 1 - erf(x);
+  if (isNaN(x)) return NaN;
+  if (x === Infinity) return 0;
+  if (x === -Infinity) return 2;
+  if (x === 0) return 1;
+  if (x > 0) return gammaIncUpper(0.5, x * x);
+  return 2 - gammaIncUpper(0.5, x * x);
 }
 
 /**
  * Standard Normal Cumulative Distribution Function (CDF): Phi(z)
- * Phi(z) = 0.5 * (1 + erf(z / sqrt(2)))
+ * Phi(z) = 0.5 * erfc(-z / sqrt(2))
  */
 export function normalCdf(z: number): number {
   if (isNaN(z)) return NaN;
   if (z === -Infinity) return 0;
   if (z === Infinity) return 1;
-  if (z < -8.0) return 0;
-  if (z > 8.0) return 1;
+  if (z < -38.0) return 0;
+  if (z > 38.0) return 1;
 
-  return 0.5 * (1 + erf(z / Math.SQRT2));
+  return 0.5 * erfc(-z / Math.SQRT2);
 }
 
 /**
@@ -185,48 +181,59 @@ export function logGamma(x: number): number {
   return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(a);
 }
 
+function gammaIncSeries(a: number, x: number): number {
+  let sum = 1 / a;
+  let term = 1 / a;
+  for (let n = 1; n < 300; n++) {
+    term *= x / (a + n);
+    sum += term;
+    if (Math.abs(term) < Math.abs(sum) * 1e-15) break;
+  }
+  return Math.max(0, Math.min(1, sum * Math.exp(-x + a * Math.log(x) - logGamma(a))));
+}
+
+function gammaIncContFrac(a: number, x: number): number {
+  // Continued fraction method (Lentz's method) for upper tail Q(a, x) = 1 - P(a, x)
+  const TINY = 1e-30;
+  let b = x + 1 - a;
+  let c = 1 / TINY;
+  let d = 1 / b;
+  let h = d;
+
+  for (let i = 1; i < 300; i++) {
+    const an = -i * (i - a);
+    b += 2;
+    d = an * d + b;
+    if (Math.abs(d) < TINY) d = TINY;
+    c = b + an / c;
+    if (Math.abs(c) < TINY) c = TINY;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < 1e-15) break;
+  }
+
+  return Math.max(0, Math.min(1, Math.exp(-x + a * Math.log(x) - logGamma(a)) * h));
+}
+
 /**
  * Regularized lower incomplete gamma function P(a, x) = gamma(a, x) / Gamma(a)
  * Evaluated via series expansion for x < a + 1, and continued fraction for x >= a + 1.
  */
 export function gammaInc(a: number, x: number): number {
-  if (a <= 0 || x < 0) return NaN;
+  if (a <= 0 || x < 0 || isNaN(a) || isNaN(x)) return NaN;
   if (x === 0) return 0;
+  return x < a + 1 ? gammaIncSeries(a, x) : Math.max(0, Math.min(1, 1 - gammaIncContFrac(a, x)));
+}
 
-  if (x < a + 1) {
-    // Series expansion
-    let sum = 1 / a;
-    let term = 1 / a;
-    for (let n = 1; n < 300; n++) {
-      term *= x / (a + n);
-      sum += term;
-      if (Math.abs(term) < Math.abs(sum) * 1e-15) break;
-    }
-    return sum * Math.exp(-x + a * Math.log(x) - logGamma(a));
-  } else {
-    // Continued fraction method (Lentz's method) for Q(a, x) = 1 - P(a, x)
-    const TINY = 1e-30;
-    let b = x + 1 - a;
-    let c = 1 / TINY;
-    let d = 1 / b;
-    let h = d;
-
-    for (let i = 1; i < 300; i++) {
-      const an = -i * (i - a);
-      b += 2;
-      d = an * d + b;
-      if (Math.abs(d) < TINY) d = TINY;
-      c = b + an / c;
-      if (Math.abs(c) < TINY) c = TINY;
-      d = 1 / d;
-      const del = d * c;
-      h *= del;
-      if (Math.abs(del - 1) < 1e-15) break;
-    }
-
-    const q = Math.exp(-x + a * Math.log(x) - logGamma(a)) * h;
-    return Math.max(0, Math.min(1, 1 - q));
-  }
+/**
+ * Regularized upper incomplete gamma function Q(a, x) = 1 - P(a, x)
+ * Evaluates upper tail directly for x >= a + 1 to preserve extreme-tail precision.
+ */
+export function gammaIncUpper(a: number, x: number): number {
+  if (a <= 0 || x < 0 || isNaN(a) || isNaN(x)) return NaN;
+  if (x === 0) return 1;
+  return x < a + 1 ? Math.max(0, Math.min(1, 1 - gammaIncSeries(a, x))) : gammaIncContFrac(a, x);
 }
 
 /**
@@ -298,13 +305,16 @@ export function tCdf(t: number, df: number): number {
 
 /**
  * Student's t distribution Probability Density Function (PDF)
+ * Evaluated in log-space to prevent overflow for large degrees of freedom.
  */
 export function tPdf(t: number, df: number): number {
-  if (df <= 0) return NaN;
-  const factor =
-    Math.exp(logGamma((df + 1) / 2) - logGamma(df / 2)) /
-    (Math.sqrt(Math.PI * df) * Math.pow(1 + (t * t) / df, (df + 1) / 2));
-  return factor;
+  if (df <= 0 || isNaN(t) || isNaN(df)) return NaN;
+  const lnPdf =
+    logGamma((df + 1) / 2) -
+    logGamma(df / 2) -
+    0.5 * Math.log(Math.PI * df) -
+    0.5 * (df + 1) * Math.log1p((t * t) / df);
+  return Math.exp(lnPdf);
 }
 
 /**
@@ -427,12 +437,15 @@ export function fCdf(f: number, df1: number, df2: number): number {
 
 /**
  * Snedecor's F distribution PDF
+ * Evaluated strictly in log-space to prevent overflow to NaN when df1 + df2 > ~140.
  */
 export function fPdf(f: number, df1: number, df2: number): number {
-  if (df1 <= 0 || df2 <= 0 || f <= 0) return 0;
-  const num = Math.pow(df1 * f, df1) * Math.pow(df2, df2);
-  const den = Math.pow(df1 * f + df2, df1 + df2);
-  const lnTerm = 0.5 * Math.log(num / den) - Math.log(f);
+  if (df1 <= 0 || df2 <= 0 || isNaN(f) || isNaN(df1) || isNaN(df2)) return NaN;
+  if (f <= 0) return 0;
+  const d1f = df1 * f;
+  const denom = d1f + df2;
+  const lnTerm =
+    0.5 * (df1 * Math.log(d1f / denom) + df2 * Math.log(df2 / denom)) - Math.log(f);
   const lnBeta = logGamma(df1 / 2) + logGamma(df2 / 2) - logGamma((df1 + df2) / 2);
   return Math.exp(lnTerm - lnBeta);
 }

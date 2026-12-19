@@ -1,5 +1,3 @@
-import { parseDatasetInput } from './standardDev';
-
 export interface DescriptiveResult {
   count: number;
   mean: number;
@@ -46,6 +44,9 @@ export function calculateDescriptiveStats(values: number[]): DescriptiveResult {
   const n = values.length;
   if (n < 2) {
     throw new Error('At least 2 data observations are required for descriptive statistics.');
+  }
+  if (values.some((v) => !Number.isFinite(v))) {
+    throw new Error('All data observations must be valid finite numbers.');
   }
 
   // Mean

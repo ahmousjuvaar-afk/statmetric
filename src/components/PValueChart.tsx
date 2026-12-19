@@ -108,8 +108,9 @@ export function PValueChart({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto max-h-64 font-sans select-none"
           role="img"
-          aria-label={`Statistical distribution curve showing test statistic ${statistic.toFixed(3)} and shaded p-value tails`}
+          aria-label={`${distLabel} distribution curve showing test statistic ${statistic.toFixed(3)} and shaded ${tail.replace('_', ' ')} p-value region`}
         >
+          <title>{distLabel} probability distribution curve with shaded p-value area</title>
           <defs>
             <linearGradient id={`tailGrad-${chartId}`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.45" />
@@ -175,7 +176,16 @@ export function PValueChart({
           />
 
           {/* Statistic label on top */}
-          <circle cx={statX} cy={scaleY(points.find((p) => Math.abs(p.x - statistic) < 0.2)?.y || 0)} r="4" fill="#0f172a" />
+          <circle
+            cx={statX}
+            cy={scaleY(
+              points.reduce((best, p) =>
+                Math.abs(p.x - statistic) < Math.abs(best.x - statistic) ? p : best
+              ).y
+            )}
+            r="4"
+            fill="#0f172a"
+          />
           <text
             x={statX}
             y={padding.top - 6}
@@ -202,7 +212,7 @@ export function PValueChart({
               <text
                 y="18"
                 textAnchor="middle"
-                className="text-[10px] font-mono fill-slate-500"
+                className="text-[10px] font-mono fill-slate-600"
               >
                 {val.toFixed(val % 1 === 0 ? 0 : 1)}
               </text>

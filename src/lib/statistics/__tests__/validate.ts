@@ -5,11 +5,14 @@
 
 import {
   normalCdf,
+  erfc,
   inverseNormalCdf,
   tCdf,
+  tPdf,
   inverseTCdf,
   chiSquareCdf,
   fCdf,
+  fPdf,
 } from '../distributions';
 import { calculatePValue } from '../pvalue';
 import { calculateNormalDist } from '../normalDist';
@@ -635,6 +638,225 @@ export function runStatisticalTests(): { total: number; passed: number; results:
   assertEqual('Analytics blocks 127.0.0.1', isProductionAnalyticsHost('127.0.0.1'), false);
   assertEqual('Analytics blocks *.vercel.app preview', isProductionAnalyticsHost('statmetric-git-main.vercel.app'), false);
   assertEqual('Analytics blocks *.run.app dev preview', isProductionAnalyticsHost('ais-dev-example.run.app'), false);
+
+  // --- 38. Product Excellence & Numerical Stability Regression Suite ---
+  // Extreme tail precision (no A&S 1.5e-7 cancellation)
+  assertClose('Normal CDF extreme tail z = -6 -> 9.865876e-10', normalCdf(-6), 9.86587645e-10, 1e-12);
+  assertClose('erfc(4) -> 1.541726e-8', erfc(4), 1.54172579e-8, 1e-11);
+
+  // Log-space F PDF & t PDF (no Infinity/Infinity = NaN overflow for large df)
+  const fPdfLarge = fPdf(1.0, 100, 200);
+  assertEqual('F PDF large df (100, 200) is finite and positive', Number.isFinite(fPdfLarge) && fPdfLarge > 0, true);
+  assertClose('F PDF (1.0, 100, 200) matches reference ~2.3016', fPdfLarge, 2.3016, 1e-2);
+  const tPdfLarge = tPdf(2.0, 2000);
+  assertClose('t PDF large df (t=2, df=2000) -> ~normalPdf(2)=0.053991', tPdfLarge, 0.053991, 1e-4);
+
+  // Log-space Binomial stability & boundaries
+  const binom500 = calculateBinomial(500, 0.5, 250);
+  assertClose('Binomial n=500, p=0.5, k=250 -> 0.035665', binom500.exactProbability, 0.0356646, 1e-4);
+  assertEqual('Binomial boundary p=0, k=0 -> 1', calculateBinomial(10, 0, 0).exactProbability, 1);
+  assertEqual('Binomial boundary p=1, k=10 -> 1', calculateBinomial(10, 1, 10).exactProbability, 1);
+
+  // Odds Ratio zero-cell consistency (RR stays strictly inside its Woolf CI when b=0 or d=0)
+  const orZeroB = calculateOddsAndRiskRatio({ a: 10, b: 0, c: 5, d: 10 });
+  assertEqual(
+    'Odds Ratio b=0: Haldane-Anscombe RR lies strictly inside [rrCiLower, rrCiUpper]',
+    orZeroB.riskRatio > orZeroB.rrCiLower && orZeroB.riskRatio < orZeroB.rrCiUpper,
+    true
+  );
+
+  // No double operator 'p = <' in t-test or p-value interpretations
+  const extremeT = calculateTTest({
+    type: 'independent_equal',
+    tail: 'two_tailed',
+    alpha: 0.05,
+    m1: 100,
+    sd1: 1,
+    n1: 30,
+    m2: 0,
+    sd2: 1,
+    n2: 30,
+  });
+  assertEqual('T-test interpretation has no "= <" double operator', extremeT.interpretation.includes('= <'), false);
+  const extremeP = calculatePValue({ distribution: 'z', statistic: 10, tail: 'two_tailed', alpha: 0.05 });
+  assertEqual('P-value interpretation has no "= <" double operator', extremeP.interpretation.includes('= <'), false);
+
+  // Chi-Square rejects zero row/column totals & invalid alpha
+  let chiZeroRowRejected = false;
+  try {
+    calculateChiSquareIndependence([
+      [0, 0],
+      [5, 5],
+    ]);
+  } catch {
+    chiZeroRowRejected = true;
+  }
+  assertEqual('Chi-Square rejects all-zero row total', chiZeroRowRejected, true);
+
+  // Cronbach's alpha k=2 returns NaN for alphaIfDeleted & negative avgR guards standardizedAlpha
+  const alpha2 = calculateCronbachAlpha({
+    headers: ['Q1', 'Q2'],
+    rows: [
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+    ],
+  });
+  assertEqual('Cronbach k=2 alphaIfDeleted is NaN (undefined for 1 item)', Number.isNaN(alpha2.itemDiagnostics[0].alphaIfDeleted), true);
+
+  // Unequal-variance items with r = -1 have raw totalVar > 0 but stdDenom = 1 + (k-1)*avgR = 0
+  const alphaNeg = calculateCronbachAlpha({
+    headers: ['Q1', 'Q2'],
+    rows: [
+      [1, 0],
+      [0, 10],
+      [1, 0],
+      [0, 10],
+    ],
+  });
+  assertEqual('Cronbach strongly negative avgR yields NaN standardizedAlpha (no sign flip)', Number.isNaN(alphaNeg.standardizedAlpha), true);
+  assertEqual('Cronbach APA report avoids literal NaN', alphaNeg.apaReport.includes('NaN'), false);
+
+  // Confidence interval proportion bounds stay in [0, 1]
+  const ciPropEdge = calculateConfidenceInterval({
+    type: 'proportion',
+    confidenceLevel: 0.95,
+    successes: 1,
+    sampleSize: 20,
+  });
+  assertEqual('Proportion CI lower bound clamped >= 0', ciPropEdge.lowerBound >= 0, true);
+  assertEqual('Proportion CI upper bound clamped <= 1', ciPropEdge.upperBound <= 1, true);
+
+  // ANOVA & Correlation finite/alpha validation
+  let anovaBadAlpha = false;
+  try {
+    calculateOneWayAnova(
+      [
+        { name: 'A', values: [1, 2, 3] },
+        { name: 'B', values: [4, 5, 6] },
+      ],
+      1.5
+    );
+  } catch {
+    anovaBadAlpha = true;
+  }
+  assertEqual('ANOVA rejects alpha > 1', anovaBadAlpha, true);
+
+  let corrInfRejected = false;
+  try {
+    calculateCorrelationRegression([
+      { x: 1, y: 2 },
+      { x: Infinity, y: 3 },
+      { x: 3, y: 4 },
+    ]);
+  } catch {
+    corrInfRejected = true;
+  }
+  assertEqual('Correlation rejects Infinity observation', corrInfRejected, true);
+
+  // Clean Unicode formulas (no raw LaTeX backslashes returned by engines)
+  const sampleFormulas = [
+    extremeT.formula,
+    extremeP.formula,
+    orZeroB.formula,
+    alpha2.formula,
+    ciPropEdge.formula,
+    sampleMeans.formula,
+    surveySample.formula,
+    zScoreFwd.formula,
+    probRes.formula,
+    compMonthly.formula,
+    loanStd.formula,
+    bmiMetric.formula,
+    tdeeRes.formula,
+    pOf.formula,
+    finalNeeded.formula,
+    propSolve.formattedFormula,
+  ];
+  assertEqual(
+    'Engine formulas contain zero raw LaTeX backslashes',
+    sampleFormulas.every((f) => !/\\(frac|text|bar|sqrt|quad|pm|cdot|cup|cap|mid|alpha|beta|sum|left|right)/.test(f)),
+    true
+  );
+
+  // --- Phase 2: Statistical Interpretation Accuracy Regression Tests ---
+  const ciMeanCheck = calculateConfidenceInterval({
+    type: 'mean_t',
+    mean: 100,
+    sd: 15,
+    n: 25,
+    confidenceLevel: 0.95,
+  });
+  assertEqual(
+    'CI Mean interpretation uses frequentist procedure wording',
+    ciMeanCheck.interpretation.includes('repeated random samples') &&
+      ciMeanCheck.interpretation.includes('population mean') &&
+      !ciMeanCheck.interpretation.includes('We are 95% confident that the true population parameter lies'),
+    true
+  );
+  const ciPropCheck = calculateConfidenceInterval({
+    type: 'proportion',
+    successes: 60,
+    sampleSize: 100,
+    confidenceLevel: 0.95,
+  });
+  assertEqual(
+    'CI Proportion interpretation names population proportion and Wald condition',
+    ciPropCheck.interpretation.includes('population proportion') &&
+      ciPropCheck.interpretation.includes('Wald normal approximation'),
+    true
+  );
+
+  const pSigCheck = calculatePValue({ distribution: 'z', statistic: 3.1, tail: 'two_tailed', alpha: 0.05 });
+  assertEqual(
+    'P-Value significant interpretation notes practical importance distinction',
+    pSigCheck.interpretation.includes('does not measure practical importance') &&
+      pSigCheck.interpretation.includes('model assumptions hold'),
+    true
+  );
+  const pNonSigCheck = calculatePValue({ distribution: 'z', statistic: 0.5, tail: 'two_tailed', alpha: 0.05 });
+  assertEqual(
+    'P-Value non-significant interpretation notes it does not prove H0',
+    pNonSigCheck.interpretation.includes('does not prove that H₀ is true'),
+    true
+  );
+
+  const tNonSigCheck = calculateTTest({
+    type: 'independent_welch',
+    tail: 'two_tailed',
+    m1: 10,
+    sd1: 5,
+    n1: 20,
+    m2: 10.5,
+    sd2: 5,
+    n2: 20,
+    alpha: 0.05,
+  });
+  assertEqual(
+    'T-Test non-significant interpretation includes CI and non-proof caveat',
+    tNonSigCheck.interpretation.includes('CI [') &&
+      tNonSigCheck.interpretation.includes('nor does it prove that the population means are equal'),
+    true
+  );
+
+  const tSigCheck = calculateTTest({
+    type: 'independent_welch',
+    tail: 'two_tailed',
+    m1: 20,
+    sd1: 4,
+    n1: 30,
+    m2: 10,
+    sd2: 4,
+    n2: 30,
+    alpha: 0.05,
+  });
+  assertEqual(
+    'T-Test significant interpretation includes CI and practical meaning prompt',
+    tSigCheck.interpretation.includes('CI [') &&
+      tSigCheck.interpretation.includes('practically meaningful difference'),
+    true
+  );
 
   const total = results.length;
   const passed = results.filter((r) => r.passed).length;

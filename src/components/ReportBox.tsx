@@ -123,6 +123,9 @@ export function ReportBox({
       <p className="text-xs text-slate-400 mt-2.5 leading-relaxed">
         {contextNote} Sharing copies only the clean calculator link — never your entered data.
       </p>
+      <div role="status" aria-live="polite" className="sr-only">
+        {copied ? 'Report text copied to clipboard.' : shared ? 'Calculator link copied to clipboard.' : ''}
+      </div>
     </div>
   );
 }

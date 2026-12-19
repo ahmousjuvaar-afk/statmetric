@@ -55,6 +55,22 @@ export function calculatePValue(input: PValueInput): PValueResult {
   const df = input.df !== undefined ? input.df : 1;
   const df2 = input.df2 !== undefined ? input.df2 : 1;
 
+  if (!Number.isFinite(statistic)) {
+    throw new Error('Test statistic must be a valid finite number.');
+  }
+  if (!Number.isFinite(alpha) || alpha <= 0 || alpha >= 1) {
+    throw new Error('Significance threshold (α) must be strictly between 0 and 1.');
+  }
+  if ((distribution === 't' || distribution === 'chisquare' || distribution === 'f') && (!Number.isFinite(df) || df <= 0)) {
+    throw new Error('Degrees of freedom (df) must be a finite positive number.');
+  }
+  if (distribution === 'f' && (!Number.isFinite(df2) || df2 <= 0)) {
+    throw new Error('Denominator degrees of freedom (df₂) must be a finite positive number.');
+  }
+  if ((distribution === 'chisquare' || distribution === 'f') && statistic < 0) {
+    throw new Error(`${distribution === 'chisquare' ? 'Chi-square (χ²)' : 'F'} test statistic cannot be negative.`);
+  }
+
   let p = 0;
   let distName = '';
   let formulaStr = '';
@@ -65,7 +81,7 @@ export function calculatePValue(input: PValueInput): PValueResult {
   switch (distribution) {
     case 'z': {
       distName = 'Standard Normal (Z) Distribution';
-      formulaStr = 'Z = \\frac{\\bar{X} - \\mu_0}{\\sigma / \\sqrt{n}}';
+      formulaStr = 'Z = (X̄ − μ₀) / (σ / √n)';
 
       assumptions.push(
         'Data values are independent and identically distributed.',
@@ -106,7 +122,7 @@ export function calculatePValue(input: PValueInput): PValueResult {
 
     case 't': {
       distName = `Student's t-Distribution (df = ${df})`;
-      formulaStr = 't = \\frac{\\bar{X} - \\mu_0}{s / \\sqrt{n}} \\quad (df = n - 1)';
+      formulaStr = 't = (X̄ − μ₀) / (s / √n),   df = n − 1';
 
       assumptions.push(
         'The continuous outcome is sampled randomly from the population of interest.',
@@ -147,7 +163,7 @@ export function calculatePValue(input: PValueInput): PValueResult {
 
     case 'chisquare': {
       distName = `Chi-Square (χ²) Distribution (df = ${df})`;
-      formulaStr = '\\chi^2 = \\sum \\frac{(O - E)^2}{E} \\quad (df = k - 1)';
+      formulaStr = 'χ² = Σ[(O − E)² / E],   df = k − 1';
 
       assumptions.push(
         'Data consists of independent categorical frequencies/counts.',
@@ -191,7 +207,7 @@ export function calculatePValue(input: PValueInput): PValueResult {
 
     case 'f': {
       distName = `Snedecor's F-Distribution (df₁ = ${df}, df₂ = ${df2})`;
-      formulaStr = 'F = \\frac{MS_{between}}{MS_{within}} = \\frac{s_1^2}{s_2^2}';
+      formulaStr = 'F = MS_between / MS_within = s₁² / s₂²';
 
       assumptions.push(
         'Populations sampled are normally distributed.',
@@ -261,9 +277,10 @@ export function calculatePValue(input: PValueInput): PValueResult {
   const tailDesc =
     tail === 'two_tailed' ? 'two-tailed' : tail === 'left_tailed' ? 'left-tailed' : 'right-tailed';
 
+  const pText = pFormatted.startsWith('<') ? `p ${pFormatted}` : `p = ${pFormatted}`;
   const interpretation = isSignificant
-    ? `The result is statistically significant at the α = ${alpha} level (p = ${pFormatted}). Assuming the null hypothesis is true, a ${tailDesc} test statistic at least as extreme as ${statistic.toFixed(3)} would occur by chance with an estimated probability of ${pPct}%. Because p < α, there is sufficient statistical evidence to reject the null hypothesis in favor of the alternative hypothesis.`
-    : `The result is not statistically significant at the α = ${alpha} level (p = ${pFormatted}). Assuming the null hypothesis is true, a ${tailDesc} test statistic at least as extreme as ${statistic.toFixed(3)} would occur by chance with a probability of ${pPct}%. Because p ≥ α, the data does not provide sufficient evidence to reject the null hypothesis at this significance threshold.`;
+    ? `Statistically significant at α = ${alpha} (${pText}). If the null hypothesis and all model assumptions hold, a ${tailDesc} test statistic at least as extreme as ${statistic.toFixed(3)} would occur with probability ${pPct}%. Because p < α, you may reject H₀. Statistical significance does not measure practical importance, effect size, or prove H₁; check the effect size, confidence interval, and test assumptions separately.`
+    : `Not statistically significant at α = ${alpha} (${pText}). If the null hypothesis and all model assumptions hold, a ${tailDesc} test statistic at least as extreme as ${statistic.toFixed(3)} would occur with probability ${pPct}%. Because p ≥ α, the data does not provide sufficient evidence to reject H₀ at this threshold. This does not prove that H₀ is true or that no real effect exists.`;
 
   // Generate visualization points
   const curvePoints = generateDistributionPoints(distribution, statistic, tail, df, df2);

@@ -181,7 +181,7 @@ export function UnitConverterPage() {
             </div>
             <div className="w-full px-3 py-2.5 text-lg font-bold bg-slate-50 border border-slate-200 rounded-md font-mono text-blue-600 truncate min-h-[46px] flex items-center">
               {conversion.error ? (
-                <span className="text-xs text-rose-600 font-normal">{conversion.error}</span>
+                <span role="alert" className="text-xs text-rose-600 font-normal">{conversion.error}</span>
               ) : conversion.data ? (
                 conversion.data.formatted
               ) : (

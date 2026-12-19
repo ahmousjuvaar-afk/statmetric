@@ -117,12 +117,13 @@ export function calculateOddsAndRiskRatio(input: TwoByTwoInput): OddsRatioResult
   const orCiUpper = Math.exp(lnOr + zCrit * seLnOr);
 
   // Risk & Risk Ratio (Cumulative Incidence Ratio)
+  // Keep observed risks unadjusted, but apply Haldane-Anscombe consistently to RR when any cell is 0
+  // so RR and its Woolf log-risk confidence interval remain centered on the same estimator.
   const riskExposed = a / exposedTotal;
   const riskUnexposed = c / unexposedTotal;
-  const riskRatio =
-    a === 0 || c === 0
-      ? (aa / (aa + bb)) / (cc / (cc + dd))
-      : riskExposed / riskUnexposed;
+  const riskRatio = hasZeroCell
+    ? (aa / (aa + bb)) / (cc / (cc + dd))
+    : riskExposed / riskUnexposed;
 
   const seLnRr = Math.sqrt(1 / aa - 1 / (aa + bb) + 1 / cc - 1 / (cc + dd));
   const lnRr = Math.log(riskRatio);
@@ -160,8 +161,10 @@ export function calculateOddsAndRiskRatio(input: TwoByTwoInput): OddsRatioResult
     ? 'Zero-cell continuity correction applied: Haldane-Anscombe (+0.5 added to all four cells a, b, c, d) so Odds Ratio and Woolf log standard errors remain finite and defined.'
     : null;
 
-  const pApa = fisherExactPValue < 0.001 ? '< .001' : `= ${fisherExactPValue.toFixed(3)}`;
-  const apaReport = `OR = ${oddsRatio.toFixed(2)} (${confidencePercent}% CI [${orCiLower.toFixed(2)}, ${orCiUpper.toFixed(2)}]), RR = ${riskRatio.toFixed(2)} (${confidencePercent}% CI [${rrCiLower.toFixed(2)}, ${rrCiUpper.toFixed(2)}]), χ²(1, N = ${totalN}) = ${chiSquare.toFixed(2)}, Fisher exact p ${pApa}`;
+  const chiPApa = chiSquarePValue < 0.001 ? '< .001' : `= ${chiSquarePValue.toFixed(3)}`;
+  const fisherPApa = fisherExactPValue < 0.001 ? '< .001' : `= ${fisherExactPValue.toFixed(3)}`;
+  const sigTestLabel = minExpected < 5 ? `Fisher exact p ${fisherPApa}` : `Pearson χ² p ${chiPApa} (Fisher exact p ${fisherPApa})`;
+  const apaReport = `OR = ${oddsRatio.toFixed(2)} (${confidencePercent}% CI [${orCiLower.toFixed(2)}, ${orCiUpper.toFixed(2)}]), RR = ${riskRatio.toFixed(2)} (${confidencePercent}% CI [${rrCiLower.toFixed(2)}, ${rrCiUpper.toFixed(2)}]), χ²(1, N = ${totalN}) = ${chiSquare.toFixed(2)}, ${sigTestLabel}`;
 
   const steps = [
     {
@@ -205,7 +208,7 @@ export function calculateOddsAndRiskRatio(input: TwoByTwoInput): OddsRatioResult
     alpha,
     confidencePercent,
     apaReport,
-    formula: '\\text{OR} = \\frac{a \\cdot d}{b \\cdot c}, \\quad \\text{RR} = \\frac{a/(a+b)}{c/(c+d)}',
+    formula: 'OR = (a · d) / (b · c),   RR = [a / (a + b)] / [c / (c + d)]',
     steps,
   };
 }

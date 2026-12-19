@@ -135,7 +135,15 @@ export function CronbachAlphaPage() {
         ]),
         [],
         ['Overall Raw Cronbach Alpha', result.rawAlpha.toFixed(4), '', '', '', '', ''],
-        ['Standardized Alpha', result.standardizedAlpha.toFixed(4), '', '', '', '', ''],
+        [
+          'Standardized Alpha',
+          Number.isFinite(result.standardizedAlpha) ? result.standardizedAlpha.toFixed(4) : 'N/A',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ],
         ['Complete Respondents', result.nValidRespondents, '', '', '', '', ''],
       ]
     );
@@ -246,14 +254,18 @@ export function CronbachAlphaPage() {
                   <span className="text-slate-500">Scale Bounds:</span>
                   <input
                     type="number"
+                    inputMode="decimal"
+                    aria-label="Minimum item scale value"
                     value={scaleMinStr}
                     onChange={(e) => setScaleMinStr(e.target.value)}
                     placeholder="Auto min"
                     className="w-20 px-2 py-1 text-xs font-mono border border-slate-200 rounded-md"
                   />
-                  <span className="text-slate-400">to</span>
+                  <span className="text-slate-500">to</span>
                   <input
                     type="number"
+                    inputMode="decimal"
+                    aria-label="Maximum item scale value"
                     value={scaleMaxStr}
                     onChange={(e) => setScaleMaxStr(e.target.value)}
                     placeholder="Auto max"
@@ -290,7 +302,7 @@ export function CronbachAlphaPage() {
         </div>
 
         {inputError && (
-          <div className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
+          <div role="alert" className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <span>{inputError}</span>
           </div>
@@ -330,7 +342,7 @@ export function CronbachAlphaPage() {
               <div className="bg-white border border-slate-200 rounded-xl p-4">
                 <span className="text-[11px] text-slate-500 font-medium block">Standardized α</span>
                 <div className="text-xl font-bold text-slate-900 font-mono tabular-nums mt-1">
-                  {result.standardizedAlpha.toFixed(3)}
+                  {Number.isFinite(result.standardizedAlpha) ? result.standardizedAlpha.toFixed(3) : 'N/A'}
                 </div>
                 <span className="text-[11px] text-slate-500 font-mono">Mean r = {result.averageInterItemCorrelation.toFixed(3)}</span>
               </div>

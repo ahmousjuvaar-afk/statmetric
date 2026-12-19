@@ -3,7 +3,7 @@
  * Includes Binomial Distribution, Poisson Distribution, and Bayes' Theorem.
  */
 
-import { factorial } from '../math/calculatorEngine';
+import { logGamma } from './distributions';
 
 export interface BinomialResult {
   n: number;
@@ -35,7 +35,7 @@ export function calculateBinomial(n: number, p: number, k: number): BinomialResu
   if (!Number.isInteger(n) || n < 1 || n > 500) {
     throw new Error('Number of trials (n) must be an integer between 1 and 500.');
   }
-  if (p < 0 || p > 1) {
+  if (!Number.isFinite(p) || p < 0 || p > 1) {
     throw new Error('Probability of success (p) must be between 0 and 1.');
   }
   if (!Number.isInteger(k) || k < 0 || k > n) {
@@ -43,8 +43,11 @@ export function calculateBinomial(n: number, p: number, k: number): BinomialResu
   }
 
   const probAt = (targetK: number): number => {
-    const c = combinations(n, targetK);
-    return c * Math.pow(p, targetK) * Math.pow(1 - p, n - targetK);
+    if (p === 0) return targetK === 0 ? 1 : 0;
+    if (p === 1) return targetK === n ? 1 : 0;
+    const logChoose =
+      logGamma(n + 1) - logGamma(targetK + 1) - logGamma(n - targetK + 1);
+    return Math.exp(logChoose + targetK * Math.log(p) + (n - targetK) * Math.log1p(-p));
   };
 
   const exact = probAt(k);
@@ -97,7 +100,7 @@ export interface PoissonResult {
 }
 
 export function calculatePoisson(lambda: number, k: number): PoissonResult {
-  if (lambda <= 0 || lambda > 200) {
+  if (!Number.isFinite(lambda) || lambda <= 0 || lambda > 200) {
     throw new Error('Rate parameter (λ) must be strictly positive and ≤ 200.');
   }
   if (!Number.isInteger(k) || k < 0) {
@@ -156,9 +159,15 @@ export function calculateBayes(
   probBGivenA: number,
   probBGivenNotA: number
 ): BayesResult {
-  if (priorA <= 0 || priorA >= 1) throw new Error('Prior probability P(A) must be between 0 and 1.');
-  if (probBGivenA < 0 || probBGivenA > 1) throw new Error('P(B|A) must be between 0 and 1.');
-  if (probBGivenNotA < 0 || probBGivenNotA > 1) throw new Error('P(B|~A) must be between 0 and 1.');
+  if (!Number.isFinite(priorA) || priorA <= 0 || priorA >= 1) {
+    throw new Error('Prior probability P(A) must be between 0 and 1.');
+  }
+  if (!Number.isFinite(probBGivenA) || probBGivenA < 0 || probBGivenA > 1) {
+    throw new Error('P(B|A) must be between 0 and 1.');
+  }
+  if (!Number.isFinite(probBGivenNotA) || probBGivenNotA < 0 || probBGivenNotA > 1) {
+    throw new Error('P(B|~A) must be between 0 and 1.');
+  }
 
   const priorNotA = 1 - priorA;
   const term1 = probBGivenA * priorA;

@@ -106,7 +106,7 @@ export function calculateTdee(input: TdeeInput): TdeeResult {
     }
     const leanBodyMassKg = weightKg * (1 - bodyFatPercent / 100);
     bmr = 370 + 21.6 * leanBodyMassKg;
-    formula = '\\text{BMR} = 370 + 21.6 \\times \\text{LBM}_{\\text{kg}}';
+    formula = 'BMR = 370 + 21.6 × LBM_kg';
     steps.push({
       title: 'Step 1: Compute Lean Body Mass (LBM)',
       content: `LBM = ${weightKg.toFixed(2)} kg × (1 − ${bodyFatPercent}/100) = ${leanBodyMassKg.toFixed(2)} kg.`,
@@ -120,8 +120,8 @@ export function calculateTdee(input: TdeeInput): TdeeResult {
     bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + sexOffset;
     formula =
       sex === 'male'
-        ? '\\text{BMR} = 10W + 6.25H - 5A + 5'
-        : '\\text{BMR} = 10W + 6.25H - 5A - 161';
+        ? 'BMR = 10W + 6.25H − 5A + 5'
+        : 'BMR = 10W + 6.25H − 5A − 161';
     steps.push({
       title: 'Step 1: Standardize Inputs & Compute Mifflin-St Jeor BMR',
       content: `W = ${weightKg.toFixed(2)} kg, H = ${heightCm.toFixed(1)} cm, Age = ${age}. BMR = (10×${weightKg.toFixed(1)}) + (6.25×${heightCm.toFixed(1)}) − (5×${age}) ${sex === 'male' ? '+ 5' : '− 161'} = ${Math.round(bmr)} kcal/day.`,

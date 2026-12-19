@@ -212,7 +212,7 @@ export function calculateCompoundInterest(input: CompoundInterestInput): Compoun
     totalInterestEarned: cumulativeInterest,
     effectiveAnnualYieldPercent: effectiveAnnualRate * 100,
     schedule,
-    formula: 'A = P\\left(1 + \\frac{r}{n}\\right)^{nt} + PMT \\cdot \\sum \\text{compounded periods}',
+    formula: 'A = P(1 + r/n)^(nt) + PMT · Σ compounded periods',
     steps,
   };
 }

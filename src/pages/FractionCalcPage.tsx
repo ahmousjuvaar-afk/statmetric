@@ -177,7 +177,7 @@ export function FractionCalcPage() {
           {/* Result Card Box */}
           <div className="flex flex-col items-center justify-center p-4 bg-slate-50 border border-slate-200 rounded-xl min-w-[140px] min-h-[90px]">
             {result.error ? (
-              <span className="text-xs text-rose-600 text-center font-medium">{result.error}</span>
+              <span role="alert" className="text-xs text-rose-600 text-center font-medium">{result.error}</span>
             ) : result.data ? (
               <div className="text-center">
                 <div className="text-xl sm:text-2xl font-extrabold text-blue-600 font-mono">

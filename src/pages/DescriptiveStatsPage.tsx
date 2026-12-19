@@ -116,6 +116,10 @@ export function DescriptiveStatsPage() {
         ['IQR', result.iqr.toFixed(6)],
         ['Range', result.range.toFixed(6)],
         ['Sum', result.sum.toFixed(6)],
+        ['Sum of Squares', result.sumSquares.toFixed(6)],
+        ['Sum of Squared Deviations', result.sumSquaredDeviations.toFixed(6)],
+        ['Skewness', result.skewness.toFixed(6)],
+        ['Skewness Label', result.skewnessLabel],
       ]
     );
   };
@@ -178,7 +182,7 @@ export function DescriptiveStatsPage() {
       <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden mb-8">
         <div className="p-5 sm:p-7 border-b border-slate-200 bg-slate-50/50">
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+            <label htmlFor="desc-raw-input" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
               Enter Raw Observation Dataset
             </label>
             <span className="text-xs text-slate-500">
@@ -186,6 +190,7 @@ export function DescriptiveStatsPage() {
             </span>
           </div>
           <textarea
+            id="desc-raw-input"
             data-clarity-mask="true"
             rows={4}
             value={rawInput}
@@ -200,7 +205,7 @@ export function DescriptiveStatsPage() {
 
         {/* Error */}
         {inputError && (
-          <div className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
+          <div role="alert" className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <span>{inputError}</span>
           </div>

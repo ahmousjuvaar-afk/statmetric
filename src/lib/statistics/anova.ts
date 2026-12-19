@@ -38,10 +38,14 @@ export function calculateOneWayAnova(
   rawGroups: { name: string; values: number[] }[],
   alpha = 0.05
 ): AnovaResult {
+  if (!Number.isFinite(alpha) || alpha <= 0 || alpha >= 1) {
+    throw new Error('Significance threshold (α) must be strictly between 0 and 1.');
+  }
+
   const validGroups = rawGroups
     .map((g) => ({
       name: g.name,
-      values: g.values.filter((v) => !isNaN(v)),
+      values: g.values.filter((v) => Number.isFinite(v)),
     }))
     .filter((g) => g.values.length > 0);
 

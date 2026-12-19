@@ -90,8 +90,9 @@ export function DataDistributionChart({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto font-sans select-none"
           role="img"
-          aria-label={`Strip plot of ${observations.length} data points`}
+          aria-label={`Strip plot of ${observations.length} observations ranging from ${min.toFixed(2)} to ${max.toFixed(2)}, mean ${mean.toFixed(2)}, median ${median.toFixed(2)}, ${type} standard deviation ${sd.toFixed(2)}`}
         >
+          <title>Observation spread strip plot with mean, median, and standard deviation bands</title>
           {/* ±2 SD Band (lightest) */}
           <rect
             x={sd2LeftX}
@@ -180,7 +181,7 @@ export function DataDistributionChart({
               fill="#2563eb"
               stroke="#ffffff"
               strokeWidth="1.2"
-              className="cursor-pointer hover:r-6 transition-all"
+              className="cursor-pointer transition-all"
               onMouseEnter={() => setHoveredVal(pt.val)}
               onMouseLeave={() => setHoveredVal(null)}
             />
@@ -189,13 +190,13 @@ export function DataDistributionChart({
           {/* Min and Max Markers on Axis */}
           <g transform={`translate(${scaleX(min)}, ${baselineY})`}>
             <line y1="0" y2="6" stroke="#64748b" strokeWidth="1" />
-            <text y="18" textAnchor="middle" className="text-[10px] font-mono fill-slate-500">
+            <text y="18" textAnchor="middle" className="text-[10px] font-mono fill-slate-600">
               Min: {min.toFixed(1)}
             </text>
           </g>
           <g transform={`translate(${scaleX(max)}, ${baselineY})`}>
             <line y1="0" y2="6" stroke="#64748b" strokeWidth="1" />
-            <text y="18" textAnchor="middle" className="text-[10px] font-mono fill-slate-500">
+            <text y="18" textAnchor="middle" className="text-[10px] font-mono fill-slate-600">
               Max: {max.toFixed(1)}
             </text>
           </g>

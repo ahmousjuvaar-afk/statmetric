@@ -228,7 +228,7 @@ export function DateCalcPage() {
             </div>
 
             {ageResult.error ? (
-              <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-md p-3 mt-4">
+              <div role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-md p-3 mt-4">
                 {ageResult.error}
               </div>
             ) : ageResult.data ? (
@@ -339,7 +339,7 @@ export function DateCalcPage() {
             </div>
 
             {diffResult.error ? (
-              <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-md p-3 mt-4">
+              <div role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-md p-3 mt-4">
                 {diffResult.error}
               </div>
             ) : diffResult.data ? (
@@ -437,7 +437,7 @@ export function DateCalcPage() {
             </div>
 
             {durationResult.error ? (
-              <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-md p-3 mt-4">
+              <div role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-md p-3 mt-4">
                 {durationResult.error}
               </div>
             ) : durationResult.data ? (
@@ -483,7 +483,7 @@ export function DateCalcPage() {
       <div className="mt-8 space-y-6">
         <StepsExplanation
           title="Calendar & Chronometry Rules"
-          formula="\\Delta_{\\text{days}} = \\frac{\\text{Date.UTC}(Y_2, M_2, D_2) - \\text{Date.UTC}(Y_1, M_1, D_1)}{86{,}400{,}000}"
+          formula="Δ_days = [Date.UTC(Y₂, M₂, D₂) − Date.UTC(Y₁, M₁, D₁)] / 86,400,000"
           steps={[
             {
               title: '1. Timezone-Invariant UTC Parsing',

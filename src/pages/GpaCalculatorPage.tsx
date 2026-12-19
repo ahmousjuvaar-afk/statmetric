@@ -480,7 +480,7 @@ export function GpaCalculatorPage() {
           {/* Progressive Disclosure Steps */}
           <StepsExplanation
             steps={steps}
-            formula="\\text{Semester GPA} = \\frac{\\sum (\\text{Credits}_i \\times \\text{Grade Points}_i)}{\\sum \\text{Credits}_i}"
+            formula="Semester GPA = Σ(Creditsᵢ × Grade Pointsᵢ) / Σ Creditsᵢ"
             title="How was this GPA calculated? (Weighting formula)"
           />
 

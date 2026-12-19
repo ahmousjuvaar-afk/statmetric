@@ -23,6 +23,9 @@ export interface FinalExamResult {
 export function calculateFinalExamNeeded(input: FinalExamInput): FinalExamResult {
   const { currentGrade, targetGrade, examWeight } = input;
 
+  if (!Number.isFinite(currentGrade) || !Number.isFinite(targetGrade) || !Number.isFinite(examWeight)) {
+    throw new Error('Please enter valid finite numeric values.');
+  }
   if (examWeight <= 0 || examWeight > 100) {
     throw new Error('Final exam weight must be between 1% and 100%.');
   }
@@ -86,7 +89,7 @@ export function calculateFinalExamNeeded(input: FinalExamInput): FinalExamResult
     requiredScorePercent: `${requiredScore.toFixed(1)}%`,
     status,
     statusMessage,
-    formula: '\\text{Score Required} = \\frac{\\text{Target} - (\\text{Current} \\times (1 - w))}{w}',
+    formula: 'Score Required = [Target − Current × (1 − w)] / w',
     steps,
     advice,
   };

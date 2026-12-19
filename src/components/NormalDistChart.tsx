@@ -119,8 +119,9 @@ export function NormalDistChart({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto max-h-64 font-sans select-none"
           role="img"
-          aria-label={`Interactive normal bell curve centered at mean ${mean} with standard deviation ${sd}`}
+          aria-label={`Normal distribution curve with mean ${mean}, standard deviation ${sd}, and shaded area ${probabilityPercent}`}
         >
+          <title>Gaussian normal distribution bell curve showing shaded probability region</title>
           <defs>
             <linearGradient id={`normGrad-${chartId}`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#0284c7" stopOpacity="0.45" />
@@ -240,7 +241,7 @@ export function NormalDistChart({
               <text
                 y="28"
                 textAnchor="middle"
-                className="text-[9px] font-mono fill-slate-400"
+                className="text-[9px] font-mono fill-slate-600"
               >
                 {tick.z > 0 ? `+${tick.z}σ` : tick.z === 0 ? '0' : `${tick.z}σ`}
               </text>

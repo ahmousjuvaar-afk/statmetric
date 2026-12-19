@@ -230,7 +230,7 @@ export function BinomialDistPage() {
             </div>
 
             {binomialResult.error ? (
-              <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-4">
+              <div role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-4">
                 {binomialResult.error}
               </div>
             ) : binomialResult.data ? (
@@ -284,11 +284,11 @@ export function BinomialDistPage() {
 
           <StepsExplanation
             title="Binomial Formula & Parameters"
-            formula="P(X = k) = \\binom{n}{k} p^k (1 - p)^{n - k}"
+            formula="P(X = k) = C(n, k) · pᵏ · (1 − p)^(n − k)"
             steps={[
               {
                 title: 'Combinations Formula',
-                content: `\\binom{n}{k} = \\frac{n!}{k!(n-k)!} calculates the total number of distinct combinations in which k successes can occur across n trials.`,
+                content: 'C(n, k) = n! / [k!(n − k)!] calculates the total number of distinct combinations in which k successes can occur across n trials.',
               },
               {
                 title: 'Assumptions for Binomial Model',
@@ -355,7 +355,7 @@ export function BinomialDistPage() {
             </div>
 
             {poissonResult.error ? (
-              <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-4">
+              <div role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-4">
                 {poissonResult.error}
               </div>
             ) : poissonResult.data ? (
@@ -401,7 +401,7 @@ export function BinomialDistPage() {
 
           <StepsExplanation
             title="Poisson Distribution Formula"
-            formula="P(X = k) = \\frac{\\lambda^k e^{-\\lambda}}{k!}"
+            formula="P(X = k) = (λᵏ · e^(−λ)) / k!"
             steps={[
               {
                 title: 'When to Use Poisson',
@@ -486,7 +486,7 @@ export function BinomialDistPage() {
             </div>
 
             {bayesResult.error ? (
-              <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-4">
+              <div role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-4">
                 {bayesResult.error}
               </div>
             ) : bayesResult.data ? (
@@ -514,7 +514,7 @@ export function BinomialDistPage() {
           {bayesResult.data && (
             <StepsExplanation
               title="Bayes' Theorem Derivation"
-              formula="P(A | B) = \\frac{P(B | A) P(A)}{P(B | A) P(A) + P(B | \\neg A) P(\\neg A)}"
+              formula="P(A | B) = [P(B | A) · P(A)] / [P(B | A) · P(A) + P(B | ¬A) · P(¬A)]"
               steps={bayesResult.data.steps}
             />
           )}

@@ -173,7 +173,8 @@ function computeCronbachRawAndStd(matrix: number[][]): {
     }
   }
   const avgR = pairCount > 0 ? corrSum / pairCount : 0;
-  const standardizedAlpha = (k * avgR) / (1 + (k - 1) * avgR);
+  const stdDenom = 1 + (k - 1) * avgR;
+  const standardizedAlpha = stdDenom > 0 ? (k * avgR) / stdDenom : NaN;
 
   return {
     rawAlpha,
@@ -251,7 +252,7 @@ export function calculateCronbachAlpha(options: {
     const denom = Math.sqrt(ss * ssRest);
     const correctedItemTotalCorrelation = denom > 0 ? num / denom : 0;
 
-    let alphaIfDeleted = overall.rawAlpha;
+    let alphaIfDeleted = NaN;
     if (kItems > 2) {
       const reducedMatrix = workingMatrix.map((row) => row.filter((_, cIdx) => cIdx !== j));
       try {
@@ -280,20 +281,25 @@ export function calculateCronbachAlpha(options: {
   else if (overall.rawAlpha >= 0.6) reliabilityInterpretation = 'Questionable internal consistency (0.60 ≤ α < 0.70)';
   else if (overall.rawAlpha >= 0.5) reliabilityInterpretation = 'Poor internal consistency (0.50 ≤ α < 0.60)';
 
-  const apaReport = `The ${kItems}-item scale demonstrated ${reliabilityInterpretation.split(' (')[0].toLowerCase()} (Cronbach's α = ${overall.rawAlpha.toFixed(3)}, standardized α = ${overall.standardizedAlpha.toFixed(3)}, n = ${nValidRespondents}).`;
+  const zeroVarItems = itemDiagnostics.filter((d) => d.variance === 0).map((d) => d.label);
+  const stdAlphaText = Number.isFinite(overall.standardizedAlpha)
+    ? overall.standardizedAlpha.toFixed(3)
+    : 'undefined (average inter-item correlation ≤ −1/(k−1))';
+
+  const apaReport = `The ${kItems}-item scale demonstrated ${reliabilityInterpretation.split(' (')[0].toLowerCase()} (Cronbach's α = ${overall.rawAlpha.toFixed(3)}, standardized α = ${Number.isFinite(overall.standardizedAlpha) ? overall.standardizedAlpha.toFixed(3) : 'N/A'}, n = ${nValidRespondents}).`;
 
   const steps = [
     {
-      title: 'Step 1: Listwise Cleaning & Item Variance Summation',
-      content: `Analyzed ${nValidRespondents} complete respondents (${nExcludedMissingRows} row(s) excluded for missing cells) across k = ${kItems} items. Sum of individual item variances Σσ_i² = ${overall.sumItemVars.toFixed(4)}.`,
+      title: 'Step 1: Listwise Cleaning & Sample Item Variance Summation',
+      content: `Analyzed ${nValidRespondents} complete respondents (${nExcludedMissingRows} row(s) excluded for missing cells) across k = ${kItems} items. Sum of individual sample item variances Σs_i² = ${overall.sumItemVars.toFixed(4)}.${zeroVarItems.length > 0 ? ` Note: ${zeroVarItems.join(', ')} had zero variance across respondents and contributed 0 correlation to standardized α.` : ''}`,
     },
     {
-      title: 'Step 2: Total Scale Variance',
-      content: `Across respondent sum scores (Mean = ${overall.scaleMean.toFixed(2)}, SD = ${overall.scaleSd.toFixed(2)}), total test variance σ_total² = ${overall.totalVar.toFixed(4)}.`,
+      title: 'Step 2: Total Scale Sample Variance',
+      content: `Across respondent sum scores (Mean = ${overall.scaleMean.toFixed(2)}, SD = ${overall.scaleSd.toFixed(2)}), total test sample variance s_total² = ${overall.totalVar.toFixed(4)}.`,
     },
     {
       title: "Step 3: Cronbach's α & Standardized α",
-      content: `α = (${kItems} / ${kItems - 1}) × (1 − ${overall.sumItemVars.toFixed(4)} / ${overall.totalVar.toFixed(4)}) = ${overall.rawAlpha.toFixed(4)}. Average inter-item correlation r̄ = ${overall.avgR.toFixed(4)} → Standardized α = ${overall.standardizedAlpha.toFixed(4)}.`,
+      content: `α = (${kItems} / ${kItems - 1}) × (1 − ${overall.sumItemVars.toFixed(4)} / ${overall.totalVar.toFixed(4)}) = ${overall.rawAlpha.toFixed(4)}. Average inter-item correlation r̄ = ${overall.avgR.toFixed(4)} → Standardized α = ${stdAlphaText}.`,
     },
   ];
 
@@ -312,7 +318,7 @@ export function calculateCronbachAlpha(options: {
     reliabilityInterpretation,
     itemDiagnostics,
     apaReport,
-    formula: '\\alpha = \\frac{k}{k - 1}\\left(1 - \\frac{\\sum_{i=1}^{k} s_i^2}{s_{\\text{total}}^2}\\right)',
+    formula: 'α = [k / (k − 1)] × (1 − Σsᵢ² / s_total²)',
     steps,
   };
 }

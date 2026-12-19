@@ -265,7 +265,7 @@ export function SampleSizePage() {
             </div>
 
             {meansResult.error ? (
-              <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-4">
+              <div role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-4">
                 {meansResult.error}
               </div>
             ) : meansResult.data ? (
@@ -315,7 +315,7 @@ export function SampleSizePage() {
 
           <StepsExplanation
             title="Sample Size Formula for Two Independent Means"
-            formula="n = \\frac{2(z_{\\alpha/2} + z_{\\beta})^2}{d^2}"
+            formula="n = 2(z_(α/2) + z_β)² / d²"
             steps={[
               {
                 title: 'Exact Critical Z Quantiles',
@@ -431,7 +431,7 @@ export function SampleSizePage() {
             </div>
 
             {surveyResult.error ? (
-              <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-4">
+              <div role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-4">
                 {surveyResult.error}
               </div>
             ) : surveyResult.data ? (
@@ -468,7 +468,7 @@ export function SampleSizePage() {
 
           <StepsExplanation
             title="Survey Sampling Formula"
-            formula="n_0 = \\frac{z^2 p (1 - p)}{E^2}, \\quad n_{\\text{FPC}} = \\frac{n_0}{1 + (n_0 - 1)/N}"
+            formula="n₀ = z²·p·(1 − p) / E²,   n_FPC = n₀ / [1 + (n₀ − 1) / N]"
             steps={[
               {
                 title: "Cochran's Infinite-Population Sample Size",

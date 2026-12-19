@@ -121,7 +121,7 @@ export function calculateTwoEventProbability(input: TwoEventProbabilityInput): T
     isIndependent,
     isMutuallyExclusive,
     steps,
-    formula: 'P(A \\cup B) = P(A) + P(B) - P(A \\cap B), \\quad P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}',
+    formula: 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B),   P(A | B) = P(A ∩ B) / P(B)',
   };
 }
 

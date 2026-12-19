@@ -152,7 +152,7 @@ export function ScientificCalcPage() {
           </div>
 
           {evalResult.error && expression && (
-            <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-md p-2 mb-3">
+            <div role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-md p-2 mb-3">
               {evalResult.error}
             </div>
           )}
@@ -288,7 +288,7 @@ export function ScientificCalcPage() {
       {/* Understand & Verify Steps */}
       <StepsExplanation
         title="Order of Operations & Precision"
-        formula="P \\rightarrow E \\rightarrow MD \\rightarrow AS"
+        formula="P → E → MD → AS"
         steps={[
           {
             title: '1. Parentheses (P)',

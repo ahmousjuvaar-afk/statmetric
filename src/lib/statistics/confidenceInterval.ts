@@ -32,7 +32,7 @@ export interface CiResult {
 export function calculateConfidenceInterval(input: CiInput): CiResult {
   const { type, confidenceLevel } = input;
 
-  if (isNaN(confidenceLevel) || confidenceLevel <= 0 || confidenceLevel >= 1) {
+  if (!Number.isFinite(confidenceLevel) || confidenceLevel <= 0 || confidenceLevel >= 1) {
     throw new Error('Confidence level must be between 0 and 1 exclusive (e.g. 0.95 for 95%).');
   }
 
@@ -53,9 +53,9 @@ export function calculateConfidenceInterval(input: CiInput): CiResult {
     const sd = input.sd ?? 1;
     const n = input.n ?? 30;
 
-    if (isNaN(mean)) throw new Error('Sample mean must be a valid number.');
-    if (isNaN(n) || n < 2) throw new Error('Sample size n must be at least 2.');
-    if (isNaN(sd) || sd <= 0) throw new Error('Standard deviation must be strictly positive.');
+    if (!Number.isFinite(mean)) throw new Error('Sample mean must be a valid finite number.');
+    if (!Number.isFinite(n) || n < 2) throw new Error('Sample size n must be at least 2.');
+    if (!Number.isFinite(sd) || sd <= 0) throw new Error('Standard deviation must be strictly positive.');
 
     pointEstimate = mean;
     standardError = sd / Math.sqrt(n);
@@ -64,7 +64,7 @@ export function calculateConfidenceInterval(input: CiInput): CiResult {
       const df = n - 1;
       critVal = inverseTCdf(1 - alpha / 2, df);
       critName = `t* (df = ${Number.isInteger(df) ? df : df.toFixed(2)})`;
-      formula = '\\text{CI} = \\bar{x} \\pm t^* \\times \\frac{s}{\\sqrt{n}}';
+      formula = 'CI = x̄ ± t* × (s / √n)';
 
       steps.push({
         title: 'Step 1: Compute Standard Error of the Mean',
@@ -77,7 +77,7 @@ export function calculateConfidenceInterval(input: CiInput): CiResult {
     } else {
       critVal = zCrit;
       critName = 'z*';
-      formula = '\\text{CI} = \\bar{x} \\pm z^* \\times \\frac{\\sigma}{\\sqrt{n}}';
+      formula = 'CI = x̄ ± z* × (σ / √n)';
 
       steps.push({
         title: 'Step 1: Standard Error of the Mean',
@@ -98,15 +98,26 @@ export function calculateConfidenceInterval(input: CiInput): CiResult {
     // Proportion (Wald interval)
     const k = input.successes ?? 50;
     const n = input.sampleSize ?? 100;
-    if (isNaN(n) || n <= 0) throw new Error('Sample size must be greater than 0.');
-    if (isNaN(k) || k < 0 || k > n) throw new Error('Successes must be between 0 and total sample size.');
+    if (!Number.isFinite(n) || n <= 0) throw new Error('Sample size must be greater than 0.');
+    if (!Number.isFinite(k) || k < 0 || k > n) {
+      throw new Error('Successes must be between 0 and total sample size.');
+    }
 
     pointEstimate = k / n;
     critVal = zCrit;
     critName = 'z*';
     standardError = Math.sqrt((pointEstimate * (1 - pointEstimate)) / n);
     marginOfError = critVal * standardError;
-    formula = '\\text{CI} = \\hat{p} \\pm z^* \\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}';
+    formula = 'CI = p̂ ± z* × √[p̂(1 − p̂) / n]';
+
+    const rawLow = pointEstimate - marginOfError;
+    const rawHigh = pointEstimate + marginOfError;
+    const clampedNote =
+      rawLow < 0 || rawHigh > 1
+        ? ' Note: Wald normal approximation exceeded [0, 1] and was bounded to valid probability limits [0, 1].'
+        : k === 0 || k === n
+        ? ' Note: With 0% or 100% observed successes, the Wald standard error collapses to 0.'
+        : '';
 
     steps.push({
       title: 'Step 1: Compute Sample Proportion & Standard Error',
@@ -114,15 +125,22 @@ export function calculateConfidenceInterval(input: CiInput): CiResult {
     });
     steps.push({
       title: 'Step 2: Calculate Margin of Error',
-      content: `Margin of Error = ${critVal.toFixed(4)} × ${standardError.toFixed(4)} = ${marginOfError.toFixed(4)}.`,
+      content: `Margin of Error = ${critVal.toFixed(4)} × ${standardError.toFixed(4)} = ${marginOfError.toFixed(4)}.${clampedNote}`,
     });
   }
 
-  const lowerBound = pointEstimate - marginOfError;
-  const upperBound = pointEstimate + marginOfError;
+  const lowerBound =
+    type === 'proportion' ? Math.max(0, pointEstimate - marginOfError) : pointEstimate - marginOfError;
+  const upperBound =
+    type === 'proportion' ? Math.min(1, pointEstimate + marginOfError) : pointEstimate + marginOfError;
 
   const apaReport = `${confPct} CI [${lowerBound.toFixed(3)}, ${upperBound.toFixed(3)}], M = ${pointEstimate.toFixed(3)}, ME = ±${marginOfError.toFixed(3)}`;
-  const interpretation = `We are ${confPct} confident that the true population parameter lies between ${lowerBound.toFixed(4)} and ${upperBound.toFixed(4)} (Margin of Error = ±${marginOfError.toFixed(4)}). In repeated random sampling under identical conditions, approximately ${confPct} of calculated intervals will contain the true parameter.`;
+  const targetParam = type === 'proportion' ? 'population proportion' : 'population mean';
+  const assumptionHint =
+    type === 'proportion'
+      ? 'Assumes independent random sampling and an adequate sample size for the Wald normal approximation (np̂ ≥ 10 and n(1 − p̂) ≥ 10).'
+      : 'Assumes independent random sampling and approximate normality of the population or a sufficiently large sample size (Central Limit Theorem).';
+  const interpretation = `The ${confPct} confidence interval for the ${targetParam} is [${lowerBound.toFixed(4)}, ${upperBound.toFixed(4)}] (Margin of Error = ±${marginOfError.toFixed(4)}). Using this procedure on repeated random samples under identical conditions, approximately ${confPct} of resulting intervals would contain the true ${targetParam}. ${assumptionHint}`;
 
   return {
     type,

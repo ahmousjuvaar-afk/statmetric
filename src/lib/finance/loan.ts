@@ -60,7 +60,7 @@ export function calculateLoanAmortization(input: LoanInput): LoanResult {
     throw new Error('Annual interest rate (APR) must be between 0% and 100%.');
   }
   if (!Number.isFinite(termYears) || termYears <= 0 || termYears > 50) {
-    throw new Error('Loan term must be between 0.5 and 50 years.');
+    throw new Error('Loan term must be greater than 0 and up to 50 years.');
   }
   if (!Number.isFinite(extraMonthlyPayment) || extraMonthlyPayment < 0) {
     throw new Error('Extra payment per period must be 0 or greater.');
@@ -123,8 +123,8 @@ export function calculateLoanAmortization(input: LoanInput): LoanResult {
 
   const formula =
     periodicRate === 0
-      ? 'M = \\frac{P}{N} \\quad (r = 0\\%)'
-      : 'M = P \\cdot \\frac{r(1+r)^N}{(1+r)^N - 1}';
+      ? 'M = P / N   (r = 0%)'
+      : 'M = P · [r(1 + r)ᴺ] / [(1 + r)ᴺ − 1]';
 
   const steps = [
     {

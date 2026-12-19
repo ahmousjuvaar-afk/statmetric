@@ -114,7 +114,7 @@ export function calculateSemesterGpa(
   let totalCredits = 0;
   let totalGradePoints = 0;
 
-  const validCourses = courses.filter((c) => c.credits > 0);
+  const validCourses = courses.filter((c) => Number.isFinite(c.credits) && c.credits > 0);
 
   const breakdown = validCourses.map((c) => {
     const pointsPerCredit = getGradePoints(c.grade, scale, c.customPoints);

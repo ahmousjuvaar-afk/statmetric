@@ -203,11 +203,13 @@ export function ZScorePage() {
           <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
             {mode === 'forward' ? (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="zscore-x" className="block text-xs font-semibold text-slate-700 mb-1">
                   Raw Value (x)
                 </label>
                 <input
+                  id="zscore-x"
                   type="number"
+                  inputMode="decimal"
                   step="any"
                   value={xStr}
                   onChange={(e) => setXStr(e.target.value)}
@@ -216,11 +218,13 @@ export function ZScorePage() {
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="zscore-z" className="block text-xs font-semibold text-slate-700 mb-1">
                   Z-Score (z)
                 </label>
                 <input
+                  id="zscore-z"
                   type="number"
+                  inputMode="decimal"
                   step="any"
                   value={zStr}
                   onChange={(e) => setZStr(e.target.value)}
@@ -230,11 +234,13 @@ export function ZScorePage() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="zscore-mean" className="block text-xs font-semibold text-slate-700 mb-1">
                 Mean (μ)
               </label>
               <input
+                id="zscore-mean"
                 type="number"
+                inputMode="decimal"
                 step="any"
                 value={meanStr}
                 onChange={(e) => setMeanStr(e.target.value)}
@@ -243,11 +249,13 @@ export function ZScorePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="zscore-sd" className="block text-xs font-semibold text-slate-700 mb-1">
                 Standard Deviation (σ)
               </label>
               <input
+                id="zscore-sd"
                 type="number"
+                inputMode="decimal"
                 min="0.0001"
                 step="any"
                 value={sdStr}
@@ -260,7 +268,7 @@ export function ZScorePage() {
 
         {/* Input Error */}
         {inputError && (
-          <div className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
+          <div role="alert" className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <span>{inputError}</span>
           </div>

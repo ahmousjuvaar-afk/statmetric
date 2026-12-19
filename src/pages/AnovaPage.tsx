@@ -224,7 +224,7 @@ export function AnovaPage() {
               </button>
             </div>
           ) : anovaResult.error ? (
-            <div className="p-6 bg-white border border-slate-200 rounded-xl text-center">
+            <div role="alert" className="p-6 bg-white border border-slate-200 rounded-xl text-center">
               <span className="text-xs text-rose-600 font-medium">{anovaResult.error}</span>
             </div>
           ) : anovaResult.data ? (
@@ -325,7 +325,7 @@ export function AnovaPage() {
       {/* Steps & Verification */}
       <StepsExplanation
         title="ANOVA Calculations & Assumptions"
-        formula="F = \\frac{MS_{\\text{between}}}{MS_{\\text{within}}} = \\frac{SS_b / (k - 1)}{SS_w / (N - k)}"
+        formula="F = MS_between / MS_within = [SS_b / (k − 1)] / [SS_w / (N − k)]"
         steps={[
           {
             title: '1. Partition of Sum of Squares (SS)',

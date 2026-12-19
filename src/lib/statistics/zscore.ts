@@ -1,4 +1,4 @@
-import { normalCdf, normalPdf, inverseNormalCdf } from './distributions';
+import { normalCdf } from './distributions';
 
 export interface ZScoreInput {
   mode: 'forward' | 'reverse';
@@ -27,11 +27,11 @@ export interface ZScoreResult {
 export function calculateZScore(input: ZScoreInput): ZScoreResult {
   const { mode, mean, sd } = input;
 
-  if (sd <= 0 || isNaN(sd)) {
+  if (!Number.isFinite(sd) || sd <= 0) {
     throw new Error('Standard deviation (σ) must be strictly greater than 0.');
   }
-  if (isNaN(mean)) {
-    throw new Error('Mean (μ) must be a valid number.');
+  if (!Number.isFinite(mean)) {
+    throw new Error('Mean (μ) must be a valid finite number.');
   }
 
   let x = 0;
@@ -41,8 +41,9 @@ export function calculateZScore(input: ZScoreInput): ZScoreResult {
 
   if (mode === 'forward') {
     x = input.x ?? mean;
+    if (!Number.isFinite(x)) throw new Error('Raw score (x) must be a valid finite number.');
     z = (x - mean) / sd;
-    formula = 'z = \\frac{x - \\mu}{\\sigma}';
+    formula = 'z = (x − μ) / σ';
     steps.push({
       title: 'Step 1: Subtract Distribution Mean',
       content: `Difference from mean = x - μ = ${x} - ${mean} = ${(x - mean).toFixed(4)}.`,
@@ -53,8 +54,9 @@ export function calculateZScore(input: ZScoreInput): ZScoreResult {
     });
   } else {
     z = input.z ?? 0;
+    if (!Number.isFinite(z)) throw new Error('Z-score (z) must be a valid finite number.');
     x = mean + z * sd;
-    formula = 'x = \\mu + z \\times \\sigma';
+    formula = 'x = μ + z × σ';
     steps.push({
       title: 'Step 1: Multiply Z-Score by Standard Deviation',
       content: `Distance from mean = z × σ = ${z} × ${sd} = ${(z * sd).toFixed(4)}.`,

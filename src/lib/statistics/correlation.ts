@@ -55,7 +55,7 @@ export function parsePairedData(input: string): DataPoint[] {
     if (!trimmed) continue;
     // Match two numbers separated by comma, tab, space, or semicolon
     const parts = trimmed.split(/[\t,;\s]+/).map(Number);
-    if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+    if (parts.length >= 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
       points.push({ x: parts[0], y: parts[1] });
     }
   }
@@ -68,8 +68,13 @@ export function calculateCorrelationRegression(points: DataPoint[], alpha = 0.05
   if (n < 3) {
     throw new Error('Correlation & Regression require at least 3 paired data points.');
   }
-  if (isNaN(alpha) || alpha <= 0 || alpha >= 1) {
+  if (!Number.isFinite(alpha) || alpha <= 0 || alpha >= 1) {
     throw new Error('Significance level (α) must be strictly between 0 and 1.');
+  }
+  for (const p of points) {
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+      throw new Error('All paired data points (x, y) must be valid finite numbers.');
+    }
   }
 
   let sumX = 0;

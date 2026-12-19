@@ -249,7 +249,7 @@ export function GraphingCalcPage() {
           </div>
 
           {error && (
-            <div className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-2">
+            <div role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 mt-2">
               {error}
             </div>
           )}

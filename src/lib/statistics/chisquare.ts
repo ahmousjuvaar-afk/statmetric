@@ -28,14 +28,18 @@ export function calculateChiSquareIndependence(
   const cols = observed[0].length;
   if (cols < 2) throw new Error('Contingency table must have at least 2 columns.');
 
-  // Verify non-negative and row lengths
+  if (!Number.isFinite(alpha) || alpha <= 0 || alpha >= 1) {
+    throw new Error('Significance threshold (α) must be strictly between 0 and 1.');
+  }
+
+  // Verify non-negative finite counts and consistent row lengths
   for (let r = 0; r < rows; r++) {
     if (observed[r].length !== cols) {
       throw new Error('All rows in contingency table must have the same number of columns.');
     }
     for (let c = 0; c < cols; c++) {
-      if (isNaN(observed[r][c]) || observed[r][c] < 0) {
-        throw new Error('Cell counts must be non-negative numbers.');
+      if (!Number.isFinite(observed[r][c]) || observed[r][c] < 0) {
+        throw new Error('Cell counts must be finite non-negative numbers.');
       }
     }
   }
@@ -55,6 +59,9 @@ export function calculateChiSquareIndependence(
 
   if (totalN <= 0) {
     throw new Error('Total observations in contingency table must be greater than zero.');
+  }
+  if (rowTotals.some((t) => t <= 0) || colTotals.some((t) => t <= 0)) {
+    throw new Error('Every row and column in the contingency table must have a total count greater than zero.');
   }
 
   // Expected matrix & Chi-Square sum

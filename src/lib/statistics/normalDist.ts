@@ -45,11 +45,11 @@ export interface NormalDistResult {
 export function calculateNormalDist(input: NormalDistInput): NormalDistResult {
   const { mode, mean, sd } = input;
 
-  if (sd <= 0 || isNaN(sd)) {
+  if (!Number.isFinite(sd) || sd <= 0) {
     throw new Error('Standard deviation (σ) must be strictly greater than 0.');
   }
-  if (isNaN(mean)) {
-    throw new Error('Mean (μ) must be a valid number.');
+  if (!Number.isFinite(mean)) {
+    throw new Error('Mean (μ) must be a valid finite number.');
   }
 
   let probability = 0;

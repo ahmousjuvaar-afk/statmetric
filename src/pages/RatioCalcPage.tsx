@@ -175,7 +175,7 @@ export function RatioCalcPage() {
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-center min-h-[64px] flex flex-col justify-center">
                 <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">Simplified</span>
                 {simplifyResult.error ? (
-                  <span className="text-xs text-rose-600">{simplifyResult.error}</span>
+                  <span role="alert" className="text-xs text-rose-600">{simplifyResult.error}</span>
                 ) : simplifyResult.data ? (
                   <div className="text-xl font-extrabold text-blue-600 font-mono">
                     {simplifyResult.data.ratioString}
@@ -277,7 +277,7 @@ export function RatioCalcPage() {
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl min-w-[150px] text-center ml-2 min-h-[76px] flex flex-col justify-center">
                 <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">Solution</span>
                 {proportionResult.error ? (
-                  <span className="text-xs text-rose-600">{proportionResult.error}</span>
+                  <span role="alert" className="text-xs text-rose-600">{proportionResult.error}</span>
                 ) : proportionResult.data ? (
                   <div>
                     <div className="text-xl font-bold text-blue-600 font-mono">

@@ -134,8 +134,8 @@ export function calculateBmi(input: BmiInput): BmiResult {
 
   const formula =
     unitSystem === 'metric'
-      ? '\\text{BMI} = \\frac{\\text{weight (kg)}}{\\text{height (m)}^2}'
-      : '\\text{BMI} = \\frac{\\text{weight (lbs)} \\times 703}{\\text{height (in)}^2}';
+      ? 'BMI = weight (kg) / height (m)²'
+      : 'BMI = [weight (lbs) × 703] / height (in)²';
 
   const steps = [
     {

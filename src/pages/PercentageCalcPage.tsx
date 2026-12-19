@@ -303,7 +303,7 @@ export function PercentageCalcPage() {
               Calculated Result
             </span>
             {result.error ? (
-              <span className="text-xs text-rose-600 font-medium">{result.error}</span>
+              <span role="alert" className="text-xs text-rose-600 font-medium">{result.error}</span>
             ) : result.data ? (
               <div>
                 <div className="text-2xl font-bold text-blue-600 font-mono">

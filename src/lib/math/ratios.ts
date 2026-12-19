@@ -107,7 +107,7 @@ export function solveProportion(
     return {
       missingTerm: 'A',
       solvedValue: val,
-      formattedFormula: `A = \\frac{B \\times C}{D}`,
+      formattedFormula: `A = (B × C) / D`,
       steps,
     };
   }
@@ -126,7 +126,7 @@ export function solveProportion(
     return {
       missingTerm: 'B',
       solvedValue: val,
-      formattedFormula: `B = \\frac{A \\times D}{C}`,
+      formattedFormula: `B = (A × D) / C`,
       steps,
     };
   }
@@ -145,7 +145,7 @@ export function solveProportion(
     return {
       missingTerm: 'C',
       solvedValue: val,
-      formattedFormula: `C = \\frac{A \\times D}{B}`,
+      formattedFormula: `C = (A × D) / B`,
       steps,
     };
   }
@@ -164,7 +164,7 @@ export function solveProportion(
   return {
     missingTerm: 'D',
     solvedValue: val,
-    formattedFormula: `D = \\frac{B \\times C}{A}`,
+    formattedFormula: `D = (B × C) / A`,
     steps,
   };
 }

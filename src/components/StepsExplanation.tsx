@@ -24,8 +24,9 @@ export function StepsExplanation({
   return (
     <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
       <button
+        type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors"
+        className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500"
         aria-expanded={isExpanded}
       >
         <div className="flex items-center gap-2.5">

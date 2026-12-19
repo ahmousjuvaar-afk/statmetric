@@ -274,11 +274,13 @@ export function ConfidenceIntervalPage() {
           {ciType !== 'proportion' ? (
             <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="ci-sample-mean" className="block text-xs font-semibold text-slate-700 mb-1">
                   Sample Mean (x̄)
                 </label>
                 <input
+                  id="ci-sample-mean"
                   type="number"
+                  inputMode="decimal"
                   step="any"
                   value={meanStr}
                   onChange={(e) => setMeanStr(e.target.value)}
@@ -286,11 +288,13 @@ export function ConfidenceIntervalPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="ci-sd" className="block text-xs font-semibold text-slate-700 mb-1">
                   Standard Deviation ({ciType === 'mean_t' ? 's' : 'σ'})
                 </label>
                 <input
+                  id="ci-sd"
                   type="number"
+                  inputMode="decimal"
                   min="0.0001"
                   step="any"
                   value={sdStr}
@@ -299,11 +303,13 @@ export function ConfidenceIntervalPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="ci-sample-n" className="block text-xs font-semibold text-slate-700 mb-1">
                   Sample Size (n)
                 </label>
                 <input
+                  id="ci-sample-n"
                   type="number"
+                  inputMode="numeric"
                   min="2"
                   step="1"
                   value={nStr}
@@ -315,11 +321,13 @@ export function ConfidenceIntervalPage() {
           ) : (
             <div data-clarity-mask="true" className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="ci-success-k" className="block text-xs font-semibold text-slate-700 mb-1">
                   Success Count (x)
                 </label>
                 <input
+                  id="ci-success-k"
                   type="number"
+                  inputMode="numeric"
                   min="0"
                   step="1"
                   value={kStr}
@@ -328,11 +336,13 @@ export function ConfidenceIntervalPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="ci-total-n" className="block text-xs font-semibold text-slate-700 mb-1">
                   Total Sample Size (n)
                 </label>
                 <input
+                  id="ci-total-n"
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   step="1"
                   value={sampleSizeStr}
@@ -369,7 +379,7 @@ export function ConfidenceIntervalPage() {
 
         {/* Input Error */}
         {inputError && (
-          <div className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
+          <div role="alert" className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <span>{inputError}</span>
           </div>

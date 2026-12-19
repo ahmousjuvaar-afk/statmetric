@@ -334,7 +334,7 @@ export function ProbabilityCalcPage() {
 
         {/* Error Display */}
         {((activeTab === 'events' && eventComp.error) || (activeTab === 'combinatorics' && combComp.error)) && (
-          <div className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
+          <div role="alert" className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <span>{activeTab === 'events' ? eventComp.error : combComp.error}</span>
           </div>
@@ -532,7 +532,7 @@ export function ProbabilityCalcPage() {
                   content: `Ordering each subset in r! ways multiplies combinations by ${combResult.r}!, giving ${combResult.permutationsExact} ordered arrangements.`,
                 },
               ]}
-              formula="\binom{n}{r} = \frac{n!}{r!(n-r)!}, \quad P(n,r) = \frac{n!}{(n-r)!}"
+              formula="C(n, r) = n! / [r!(n − r)!],   P(n, r) = n! / (n − r)!"
             />
           </div>
         )}

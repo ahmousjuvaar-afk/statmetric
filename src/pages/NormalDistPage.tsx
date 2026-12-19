@@ -44,41 +44,48 @@ export function NormalDistPage() {
   const percentile = parseFloat(percentileStr);
 
   // Validation
-  let inputError: string | null = null;
-  if (isNaN(mean)) {
-    inputError = 'Mean (μ) must be a valid number.';
-  } else if (isNaN(sd) || sd <= 0) {
-    inputError = 'Standard deviation (σ) must be strictly greater than 0.';
-  } else if (hasInputs) {
-    if ((mode === 'less_than' || mode === 'greater_than' || mode === 'find_z') && isNaN(x)) {
-      inputError = 'Enter a valid raw x value.';
-    } else if ((mode === 'between' || mode === 'outside') && (isNaN(lowerBound) || isNaN(upperBound))) {
-      inputError = 'Both lower (a) and upper (b) bounds must be valid numbers.';
-    } else if (mode === 'inverse_percentile' && (isNaN(percentile) || percentile <= 0 || percentile >= 100)) {
-      inputError = 'Percentile must be between 0% and 100% exclusive (e.g. 95 or 50).';
-    }
-  }
-
-  // Calculate result
-  const result: NormalDistResult | null = useMemo(() => {
-    if (!hasInputs || inputError) return null;
-    try {
-      return calculateNormalDist({
-        mode,
-        mean,
-        sd,
-        x,
-        lowerBound,
-        upperBound,
-        percentile,
-      });
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        inputError = err.message;
+  const validationError = useMemo(() => {
+    if (isNaN(mean)) return 'Mean (μ) must be a valid number.';
+    if (isNaN(sd) || sd <= 0) return 'Standard deviation (σ) must be strictly greater than 0.';
+    if (hasInputs) {
+      if ((mode === 'less_than' || mode === 'greater_than' || mode === 'find_z') && isNaN(x)) {
+        return 'Enter a valid raw x value.';
       }
-      return null;
+      if ((mode === 'between' || mode === 'outside') && (isNaN(lowerBound) || isNaN(upperBound))) {
+        return 'Both lower (a) and upper (b) bounds must be valid numbers.';
+      }
+      if (mode === 'inverse_percentile' && (isNaN(percentile) || percentile <= 0 || percentile >= 100)) {
+        return 'Percentile must be between 0% and 100% exclusive (e.g. 95 or 50).';
+      }
     }
-  }, [hasInputs, mode, mean, sd, x, lowerBound, upperBound, percentile, inputError]);
+    return null;
+  }, [mean, sd, hasInputs, mode, x, lowerBound, upperBound, percentile]);
+
+  // Calculate result cleanly without mutating external variables inside useMemo
+  const { result, error: calcError }: { result: NormalDistResult | null; error: string | null } = useMemo(() => {
+    if (!hasInputs || validationError) return { result: null, error: null };
+    try {
+      return {
+        result: calculateNormalDist({
+          mode,
+          mean,
+          sd,
+          x,
+          lowerBound,
+          upperBound,
+          percentile,
+        }),
+        error: null,
+      };
+    } catch (err: unknown) {
+      return {
+        result: null,
+        error: err instanceof Error ? err.message : 'Unable to compute normal distribution for the given inputs.',
+      };
+    }
+  }, [hasInputs, validationError, mode, mean, sd, x, lowerBound, upperBound, percentile]);
+
+  const inputError = validationError ?? calcError;
 
   const loadPreset = (preset: 'iq' | 'height' | 'standard' | 'sat') => {
     if (preset === 'iq') {
@@ -132,9 +139,9 @@ export function NormalDistPage() {
     {
       prompt: 'Need to compare two groups?',
       toolName: 'Two-Sample T-Test',
-      path: '/calculators',
+      path: '/calculators/t-test',
       description: 'Determine whether the difference between two sample means is statistically significant.',
-      isAvailable: false,
+      isAvailable: true,
     },
   ];
 
@@ -419,7 +426,7 @@ export function NormalDistPage() {
 
         {/* Input Error Message */}
         {inputError && (
-          <div className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
+          <div role="alert" className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
               <strong className="font-semibold">Input error: </strong>

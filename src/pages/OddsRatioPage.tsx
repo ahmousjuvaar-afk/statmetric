@@ -186,9 +186,11 @@ export function OddsRatioPage() {
                 <tr>
                   <td className="p-2 font-semibold text-slate-800">Exposed / Treatment</td>
                   <td className="p-2">
-                    <label className="block text-[10px] font-mono text-slate-500 mb-1">Cell a</label>
+                    <label htmlFor="or-cell-a" className="block text-[10px] font-mono text-slate-600 mb-1">Cell a</label>
                     <input
+                      id="or-cell-a"
                       type="number"
+                      inputMode="numeric"
                       min="0"
                       step="1"
                       value={aStr}
@@ -198,9 +200,11 @@ export function OddsRatioPage() {
                     />
                   </td>
                   <td className="p-2">
-                    <label className="block text-[10px] font-mono text-slate-500 mb-1">Cell b</label>
+                    <label htmlFor="or-cell-b" className="block text-[10px] font-mono text-slate-600 mb-1">Cell b</label>
                     <input
+                      id="or-cell-b"
                       type="number"
+                      inputMode="numeric"
                       min="0"
                       step="1"
                       value={bStr}
@@ -213,9 +217,11 @@ export function OddsRatioPage() {
                 <tr>
                   <td className="p-2 font-semibold text-slate-800">Unexposed / Control</td>
                   <td className="p-2">
-                    <label className="block text-[10px] font-mono text-slate-500 mb-1">Cell c</label>
+                    <label htmlFor="or-cell-c" className="block text-[10px] font-mono text-slate-600 mb-1">Cell c</label>
                     <input
+                      id="or-cell-c"
                       type="number"
+                      inputMode="numeric"
                       min="0"
                       step="1"
                       value={cStr}
@@ -225,9 +231,11 @@ export function OddsRatioPage() {
                     />
                   </td>
                   <td className="p-2">
-                    <label className="block text-[10px] font-mono text-slate-500 mb-1">Cell d</label>
+                    <label htmlFor="or-cell-d" className="block text-[10px] font-mono text-slate-600 mb-1">Cell d</label>
                     <input
+                      id="or-cell-d"
                       type="number"
+                      inputMode="numeric"
                       min="0"
                       step="1"
                       value={dStr}
@@ -243,7 +251,7 @@ export function OddsRatioPage() {
         </div>
 
         {inputError && (
-          <div className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
+          <div role="alert" className="p-4 bg-amber-50 border-b border-amber-200 flex items-start gap-2 text-xs text-amber-900">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <span>{inputError}</span>
           </div>

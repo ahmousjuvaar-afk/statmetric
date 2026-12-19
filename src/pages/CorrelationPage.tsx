@@ -279,7 +279,7 @@ export function CorrelationPage() {
               </button>
             </div>
           ) : result.error ? (
-            <div className="p-6 bg-white border border-slate-200 rounded-xl text-center">
+            <div role="alert" className="p-6 bg-white border border-slate-200 rounded-xl text-center">
               <span className="text-xs text-rose-600 font-medium">{result.error}</span>
             </div>
           ) : result.data ? (
@@ -334,6 +334,10 @@ export function CorrelationPage() {
                     {((1 - alpha) * 100).toFixed(0)}% CI(b): [{result.data.slopeCiLower.toFixed(3)}, {result.data.slopeCiUpper.toFixed(3)}]
                   </div>
                 </div>
+              </div>
+
+              <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-lg text-xs text-amber-950 leading-relaxed">
+                <strong>Interpretation note:</strong> Linear correlation (r = {result.data.r.toFixed(3)}) measures association only and does not prove causation. Check the scatter plot for non-linearity, outliers, and possible confounding variables. Statistical significance alone does not imply practical importance.
               </div>
 
               {/* Interactive SVG Scatter Plot */}
@@ -527,7 +531,7 @@ export function CorrelationPage() {
       <div className="space-y-6">
         <StepsExplanation
           title="Formulas & Derivation"
-          formula="r = \\frac{\\sum (x - \\bar{x})(y - \\bar{y})}{\\sqrt{\\sum (x - \\bar{x})^2 \\sum (y - \\bar{y})^2}}, \\quad SE(b) = \\frac{s_e}{\\sqrt{SS_{xx}}}"
+          formula="r = Σ(x − x̄)(y − ȳ) / √[Σ(x − x̄)² · Σ(y − ȳ)²],   SE(b) = sₑ / √SS_xx"
           steps={[
             {
               title: '1. Pearson Correlation Coefficient (r)',

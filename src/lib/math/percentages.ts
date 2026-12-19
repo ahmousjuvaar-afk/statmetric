@@ -29,8 +29,8 @@ export function calculatePercentage(
   val2: number,
   changeDirection: 'increase' | 'decrease' = 'increase'
 ): PercentageResult {
-  if (isNaN(val1) || isNaN(val2)) {
-    throw new Error('Please enter valid numeric values.');
+  if (!Number.isFinite(val1) || !Number.isFinite(val2)) {
+    throw new Error('Please enter valid finite numeric values.');
   }
 
   const steps: { title: string; content: string }[] = [];
@@ -52,7 +52,7 @@ export function calculatePercentage(
         primaryResult: result,
         formattedResult: Number(result.toFixed(4)).toString(),
         explanation: `${val1}% of ${val2} is ${Number(result.toFixed(4))}.`,
-        formula: '\\text{Result} = \\left(\\frac{P}{100}\\right) \\times X',
+        formula: 'Result = (P / 100) × X',
         steps,
       };
     }
@@ -74,7 +74,7 @@ export function calculatePercentage(
         primaryResult: result,
         formattedResult: `${Number(result.toFixed(4))}%`,
         explanation: `${val1} is ${Number(result.toFixed(4))}% of ${val2}.`,
-        formula: 'P = \\left(\\frac{X}{Y}\\right) \\times 100\\%',
+        formula: 'P = (X / Y) × 100%',
         steps,
       };
     }
@@ -104,7 +104,7 @@ export function calculatePercentage(
         explanation: `Changing from ${val1} to ${val2} represents a ${Math.abs(Number(result.toFixed(4)))}% ${
           isIncrease ? 'increase' : 'decrease'
         }.`,
-        formula: '\\text{\\% Change} = \\left(\\frac{V_2 - V_1}{|V_1|}\\right) \\times 100\\%',
+        formula: '% Change = [(V₂ − V₁) / |V₁|] × 100%',
         steps,
       };
     }
@@ -132,7 +132,7 @@ export function calculatePercentage(
         primaryResult: result,
         formattedResult: `${Number(result.toFixed(4))}%`,
         explanation: `The percentage difference between ${val1} and ${val2} is ${Number(result.toFixed(4))}%.`,
-        formula: '\\text{\\% Difference} = \\frac{|V_1 - V_2|}{(V_1 + V_2)/2} \\times 100\\%',
+        formula: '% Difference = [|V₁ − V₂| / ((|V₁| + |V₂|) / 2)] × 100%',
         steps,
       };
     }
@@ -159,7 +159,7 @@ export function calculatePercentage(
         explanation: `If a value becomes ${val1} after a ${val2}% ${changeDirection}, the original value was ${Number(
           original.toFixed(4)
         )}.`,
-        formula: `\\text{Original} = \\frac{\\text{Final}}{1 ${changeDirection === 'increase' ? '+' : '-'} (P/100)}`,
+        formula: `Original = Final / [1 ${changeDirection === 'increase' ? '+' : '−'} (P / 100)]`,
         steps,
       };
     }

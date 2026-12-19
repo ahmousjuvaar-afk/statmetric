@@ -268,7 +268,7 @@ export function ChiSquarePage() {
         {/* Results Overview */}
         <div className="lg:col-span-5 space-y-4">
           {result.error ? (
-            <div className="p-6 bg-white border border-slate-200 rounded-xl text-center">
+            <div role="alert" className="p-6 bg-white border border-slate-200 rounded-xl text-center">
               <span className="text-xs text-rose-600 font-medium">{result.error}</span>
             </div>
           ) : result.data ? (
@@ -328,7 +328,7 @@ export function ChiSquarePage() {
       {/* Steps & Verification */}
       <StepsExplanation
         title="Chi-Square Formulas & Assumptions"
-        formula="\\chi^2 = \\sum \\frac{(O_{ij} - E_{ij})^2}{E_{ij}}, \\quad E_{ij} = \\frac{R_i \\times C_j}{N}"
+        formula="χ² = Σ[(Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ],   Eᵢⱼ = (Rᵢ × Cⱼ) / N"
         steps={[
           {
             title: '1. Expected Cell Frequency (E_ij)',

@@ -27,11 +27,13 @@ export function LearnVerifyBox({
       <div className="flex flex-wrap items-center justify-between p-3.5 sm:p-4 bg-slate-50/70 border-b border-slate-200 gap-2">
         <div className="flex items-center gap-1.5 p-1 bg-slate-200/70 rounded-lg text-xs font-medium">
           <button
+            type="button"
+            aria-pressed={activeTab === 'learn' && isExpanded}
             onClick={() => {
               setActiveTab('learn');
               setIsExpanded(true);
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
               activeTab === 'learn' && isExpanded
                 ? 'bg-white text-slate-900 shadow-xs font-semibold'
                 : 'text-slate-600 hover:text-slate-900'
@@ -41,11 +43,13 @@ export function LearnVerifyBox({
             <span>Learn How This Works</span>
           </button>
           <button
+            type="button"
+            aria-pressed={activeTab === 'verify' && isExpanded}
             onClick={() => {
               setActiveTab('verify');
               setIsExpanded(true);
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
               activeTab === 'verify' && isExpanded
                 ? 'bg-white text-slate-900 shadow-xs font-semibold'
                 : 'text-slate-600 hover:text-slate-900'
@@ -59,8 +63,9 @@ export function LearnVerifyBox({
         <div className="flex items-center gap-2">
           {onLoadExample && (
             <button
+              type="button"
               onClick={onLoadExample}
-              className="text-xs text-sky-700 hover:text-sky-900 font-medium inline-flex items-center gap-1 px-2.5 py-1 bg-sky-50 border border-sky-200 rounded-md transition-colors"
+              className="text-xs text-sky-700 hover:text-sky-900 font-medium inline-flex items-center gap-1 px-2.5 py-1 bg-sky-50 border border-sky-200 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
               <GraduationCap className="w-3.5 h-3.5" />
               <span>{classroomExampleTitle || 'Load Classroom Example'}</span>
@@ -68,9 +73,11 @@ export function LearnVerifyBox({
           )}
 
           <button
+            type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1 text-slate-400 hover:text-slate-700 rounded transition-transform"
-            aria-label="Toggle section"
+            aria-expanded={isExpanded}
+            className="p-1 text-slate-400 hover:text-slate-700 rounded transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            aria-label={isExpanded ? 'Collapse learning section' : 'Expand learning section'}
           >
             <ChevronDown
               className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}

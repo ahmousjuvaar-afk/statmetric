@@ -53,7 +53,7 @@ export interface TTestResult {
 export function calculateTTest(input: TTestInput): TTestResult {
   const { type, tail, alpha } = input;
 
-  if (isNaN(alpha) || alpha <= 0 || alpha >= 1) {
+  if (!Number.isFinite(alpha) || alpha <= 0 || alpha >= 1) {
     throw new Error('Significance threshold (α) must be strictly between 0 and 1.');
   }
 
@@ -74,8 +74,8 @@ export function calculateTTest(input: TTestInput): TTestResult {
         throw new Error('Paired t-test requires at least 2 matched observation pairs.');
       }
       const diffs = pairs.map((p) => {
-        if (isNaN(p.before) || isNaN(p.after)) {
-          throw new Error('All paired observations must contain valid numbers.');
+        if (!Number.isFinite(p.before) || !Number.isFinite(p.after)) {
+          throw new Error('All paired observations must contain valid finite numbers.');
         }
         return p.before - p.after;
       });
@@ -97,20 +97,20 @@ export function calculateTTest(input: TTestInput): TTestResult {
       );
     }
 
-    if (isNaN(n) || n < 2) {
+    if (!Number.isFinite(n) || n < 2) {
       throw new Error('Number of matched pairs (n) must be at least 2.');
     }
-    if (isNaN(meanDiff)) {
-      throw new Error('Mean paired difference must be a valid number.');
+    if (!Number.isFinite(meanDiff)) {
+      throw new Error('Mean paired difference must be a valid finite number.');
     }
-    if (isNaN(sDiff) || sDiff <= 0) {
+    if (!Number.isFinite(sDiff) || sDiff <= 0) {
       throw new Error('Standard deviation of paired differences (s_D) must be strictly positive.');
     }
 
     df = n - 1;
     seDiff = sDiff / Math.sqrt(n);
     cohensD = Math.abs(meanDiff) / sDiff;
-    formula = 't = \\frac{\\bar{D}}{s_D / \\sqrt{n}}, \\quad df = n - 1';
+    formula = 't = D̄ / (s_D / √n),   df = n − 1';
 
     steps.push({
       title: 'Calculate Paired Difference Standard Error',
@@ -131,15 +131,15 @@ export function calculateTTest(input: TTestInput): TTestResult {
       m2 === undefined ||
       sd2 === undefined ||
       n2 === undefined ||
-      isNaN(m1) ||
-      isNaN(m2)
+      !Number.isFinite(m1) ||
+      !Number.isFinite(m2)
     ) {
-      throw new Error('Enter valid means, standard deviations, and sample sizes for both groups.');
+      throw new Error('Enter valid finite means, standard deviations, and sample sizes for both groups.');
     }
-    if (isNaN(n1) || isNaN(n2) || n1 < 2 || n2 < 2) {
+    if (!Number.isFinite(n1) || !Number.isFinite(n2) || n1 < 2 || n2 < 2) {
       throw new Error('Sample sizes must each be at least 2 (n ≥ 2).');
     }
-    if (isNaN(sd1) || isNaN(sd2) || sd1 <= 0 || sd2 <= 0) {
+    if (!Number.isFinite(sd1) || !Number.isFinite(sd2) || sd1 <= 0 || sd2 <= 0) {
       throw new Error('Standard deviations must be strictly positive.');
     }
 
@@ -154,7 +154,7 @@ export function calculateTTest(input: TTestInput): TTestResult {
       seDiff = pooledSd * Math.sqrt(1 / n1 + 1 / n2);
       cohensD = Math.abs(meanDiff) / pooledSd;
       formula =
-        't = \\frac{\\bar{X}_1 - \\bar{X}_2}{s_p \\sqrt{\\frac{1}{n_1} + \\frac{1}{n_2}}}, \\quad s_p = \\sqrt{\\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2}}';
+        't = (x̄₁ − x̄₂) / (sₚ · √(1/n₁ + 1/n₂)),   sₚ = √([(n₁ − 1)s₁² + (n₂ − 1)s₂²] / (n₁ + n₂ − 2))';
 
       steps.push({
         title: 'Compute Pooled Variance & Standard Error',
@@ -166,14 +166,14 @@ export function calculateTTest(input: TTestInput): TTestResult {
       const num = Math.pow(var1 / n1 + var2 / n2, 2);
       const den = Math.pow(var1 / n1, 2) / (n1 - 1) + Math.pow(var2 / n2, 2) / (n2 - 1);
       df = num / den;
-      const pooledSd = Math.sqrt((var1 + var2) / 2);
-      cohensD = Math.abs(meanDiff) / pooledSd;
+      const avgSd = Math.sqrt((var1 + var2) / 2);
+      cohensD = Math.abs(meanDiff) / avgSd;
       formula =
-        't = \\frac{\\bar{X}_1 - \\bar{X}_2}{\\sqrt{s_1^2/n_1 + s_2^2/n_2}}, \\quad df = \\frac{(s_1^2/n_1 + s_2^2/n_2)^2}{\\frac{(s_1^2/n_1)^2}{n_1-1} + \\frac{(s_2^2/n_2)^2}{n_2-1}}';
+        't = (x̄₁ − x̄₂) / √(s₁²/n₁ + s₂²/n₂),   df = (s₁²/n₁ + s₂²/n₂)² / [(s₁²/n₁)²/(n₁−1) + (s₂²/n₂)²/(n₂−1)]';
 
       steps.push({
         title: "Calculate Welch's Standard Error & Degrees of Freedom",
-        content: `Unpooled SE_diff = √[(${var1.toFixed(3)}/${n1}) + (${var2.toFixed(3)}/${n2})] = ${seDiff.toFixed(4)}. Welch-Satterthwaite df = ${df.toFixed(2)}.`,
+        content: `Unpooled SE_diff = √[(${var1.toFixed(3)}/${n1}) + (${var2.toFixed(3)}/${n2})] = ${seDiff.toFixed(4)}. Welch-Satterthwaite df = ${df.toFixed(2)}. Effect size uses average-variance Cohen's d_av (SD_av = ${avgSd.toFixed(3)}).`,
       });
     }
   }
@@ -231,10 +231,12 @@ export function calculateTTest(input: TTestInput): TTestResult {
   const dfStr = type === 'independent_welch' ? df.toFixed(1) : `${Math.round(df)}`;
   const apaReport = `t(${dfStr}) = ${tStat.toFixed(2)}, p ${pApa}, ${confidenceLevelPercent}% CI [${ciLower.toFixed(2)}, ${ciUpper.toFixed(2)}], d = ${cohensD.toFixed(2)}`;
 
+  const pText = pFormatted.startsWith('<') ? `p ${pFormatted}` : `p = ${pFormatted}`;
+  const dLabel = type === 'independent_welch' ? "Cohen's d_av" : "Cohen's d";
   const comparisonLabel = type === 'paired' ? 'paired difference' : 'difference between group means';
   const interpretation = isSignificant
-    ? `The ${comparisonLabel} (${meanDiff.toFixed(3)}) is statistically significant at α = ${alpha} (t(${dfStr}) = ${tStat.toFixed(3)}, p = ${pFormatted}). We reject the null hypothesis of zero mean difference. The estimated Cohen's d is ${cohensD.toFixed(2)} (${effectSizeInterpretation}).`
-    : `The ${comparisonLabel} (${meanDiff.toFixed(3)}) is not statistically significant at α = ${alpha} (t(${dfStr}) = ${tStat.toFixed(3)}, p = ${pFormatted}). There is insufficient evidence to conclude that the population means differ.`;
+    ? `The ${comparisonLabel} (${meanDiff.toFixed(3)}, ${confidenceLevelPercent}% CI [${ciLower.toFixed(3)}, ${ciUpper.toFixed(3)}]) is statistically significant at α = ${alpha} (t(${dfStr}) = ${tStat.toFixed(3)}, ${pText}). Assuming test assumptions hold, we reject the null hypothesis of zero mean difference. The estimated ${dLabel} is ${cohensD.toFixed(2)} (${effectSizeInterpretation}). Evaluate whether the mean difference and CI represent a practically meaningful difference in your context.`
+    : `The ${comparisonLabel} (${meanDiff.toFixed(3)}, ${confidenceLevelPercent}% CI [${ciLower.toFixed(3)}, ${ciUpper.toFixed(3)}]) is not statistically significant at α = ${alpha} (t(${dfStr}) = ${tStat.toFixed(3)}, ${pText}). This result does not provide sufficient evidence to reject zero mean difference, nor does it prove that the population means are equal. Inspect the CI width and ${dLabel} (${cohensD.toFixed(2)}) for compatibility with meaningful effects.`;
 
   const assumptions =
     type === 'paired'
