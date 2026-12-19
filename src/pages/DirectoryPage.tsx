@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link, useRouter } from '../lib/router';
-import { trackClarityEvent } from '../lib/analytics/clarity';
+import { trackAnalyticsEvent } from '../lib/analytics/clarity';
 import { SeoHead } from '../components/SeoHead';
 import { ToolIcon, CategoryIcon } from '../components/ToolIcon';
 import { FaqAccordion } from '../components/FaqAccordion';
@@ -11,7 +11,9 @@ import {
   getCategoryHubByName,
   getCategoryHubBySlug,
 } from '../data/calculators';
-import { Search, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { GUIDE_CATALOG } from './GuidesPage';
+import { searchCalculators } from '../lib/search/calculatorSearch';
+import { Search, ArrowRight, BookOpen } from 'lucide-react';
 
 export type MainCategory = 'All' | CalculatorCategory;
 
@@ -54,18 +56,15 @@ export function DirectoryPage({ categorySlug }: { categorySlug?: string }) {
 
   const activeHub = activeCategory === 'All' ? undefined : getCategoryHubByName(activeCategory);
 
-  const filteredTools = CALCULATOR_CATALOG.filter((tool) => {
-    const matchesCategory = activeCategory === 'All' || tool.category === activeCategory;
-    const q = searchQuery.trim().toLowerCase();
-    const matchesQuery =
-      !q ||
-      tool.name.toLowerCase().includes(q) ||
-      tool.description.toLowerCase().includes(q) ||
-      tool.inputs.toLowerCase().includes(q) ||
-      tool.subCategory.toLowerCase().includes(q) ||
-      tool.keywords.some((k) => k.includes(q));
-    return matchesCategory && matchesQuery;
-  });
+  const filteredMatches = useMemo(
+    () => searchCalculators(searchQuery, activeCategory),
+    [searchQuery, activeCategory]
+  );
+
+  const relatedGuides = useMemo(() => {
+    if (activeCategory === 'All') return GUIDE_CATALOG.slice(0, 3);
+    return GUIDE_CATALOG.filter((g) => g.hubCategory === activeCategory);
+  }, [activeCategory]);
 
   const seoTitle = activeHub
     ? activeHub.seoTitle
@@ -125,15 +124,16 @@ export function DirectoryPage({ categorySlug }: { categorySlug?: string }) {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs mb-8 space-y-4">
+      {/* Filter and Smart Search Bar */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 mb-8 space-y-4">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter tools by name, formula, or task (e.g. 'odds ratio', 'loan', 'bmi', 'cronbach', 'anova')..."
+            placeholder="Filter tools by name, formula, or problem (e.g. 'spread of data', 'odds ratio', 'mortgage', 'bmi')..."
+            aria-label="Filter calculators"
             className="w-full pl-9 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
           />
         </div>
@@ -144,12 +144,12 @@ export function DirectoryPage({ categorySlug }: { categorySlug?: string }) {
             <button
               type="button"
               onClick={() => {
-                trackClarityEvent('calculator_category_selected');
+                trackAnalyticsEvent('category_selected', { category: 'all' });
                 navigate('/calculators');
               }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
                 activeCategory === 'All'
-                  ? 'bg-slate-900 text-white shadow-xs'
+                  ? 'bg-slate-900 text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
               }`}
             >
@@ -162,12 +162,12 @@ export function DirectoryPage({ categorySlug }: { categorySlug?: string }) {
                 key={hub.slug}
                 type="button"
                 onClick={() => {
-                  trackClarityEvent('calculator_category_selected');
+                  trackAnalyticsEvent('category_selected', { category: hub.slug });
                   navigate(hub.path);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
                   activeCategory === hub.category
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-slate-900 text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
                 }`}
               >
@@ -177,14 +177,14 @@ export function DirectoryPage({ categorySlug }: { categorySlug?: string }) {
             ))}
           </div>
           <span className="text-xs text-slate-500 font-medium tabular-nums">
-            Showing {filteredTools.length} tool{filteredTools.length === 1 ? '' : 's'}
+            Showing {filteredMatches.length} tool{filteredMatches.length === 1 ? '' : 's'}
           </span>
         </div>
       </div>
 
       {/* Tools List */}
       <div className="space-y-4 mb-10">
-        {filteredTools.length === 0 ? (
+        {filteredMatches.length === 0 ? (
           <div className="p-8 bg-white border border-slate-200 rounded-xl text-center">
             <p className="text-sm font-semibold text-slate-800 mb-1">No matching calculators</p>
             <p className="text-xs text-slate-500 mb-4">
@@ -202,35 +202,32 @@ export function DirectoryPage({ categorySlug }: { categorySlug?: string }) {
             </button>
           </div>
         ) : (
-          filteredTools.map((tool) => (
+          filteredMatches.map(({ item: tool, matchHint }) => (
             <div
               key={tool.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 hover:border-slate-300 shadow-xs transition-all flex flex-col justify-between"
+              className="bg-white border border-slate-200 rounded-xl p-5 hover:border-slate-300 transition-colors flex flex-col justify-between"
             >
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-2">
-                <div className="flex items-start gap-3">
-                  <ToolIcon toolId={tool.id} size="md" />
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-0.5">
-                      <span className="font-semibold text-slate-700">{tool.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{tool.subCategory}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono text-slate-500">{tool.formula}</span>
-                    </div>
-                    <h2 className="text-base font-bold text-slate-900">
-                      <Link to={tool.path} className="hover:text-blue-700 transition-colors">
-                        {tool.name}
-                      </Link>
-                    </h2>
+              <div className="flex items-start gap-3 mb-2">
+                <ToolIcon toolId={tool.id} size="md" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mb-0.5">
+                    <span className="font-semibold text-slate-700">{tool.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{tool.subCategory}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono text-slate-600">{tool.formula}</span>
+                    {matchHint && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="text-sky-700 font-medium">{matchHint}</span>
+                      </>
+                    )}
                   </div>
-                </div>
-
-                <div>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded shrink-0">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                    <span>Available</span>
-                  </span>
+                  <h2 className="text-base font-bold text-slate-900">
+                    <Link to={tool.path} className="hover:text-blue-700 transition-colors">
+                      {tool.name}
+                    </Link>
+                  </h2>
                 </div>
               </div>
 
@@ -252,7 +249,7 @@ export function DirectoryPage({ categorySlug }: { categorySlug?: string }) {
               <div className="flex items-center justify-end">
                 <Link
                   to={tool.path}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 hover:text-blue-600 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 hover:text-blue-700 transition-colors"
                 >
                   <span>Open {tool.name}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -262,6 +259,39 @@ export function DirectoryPage({ categorySlug }: { categorySlug?: string }) {
           ))
         )}
       </div>
+
+      {/* Topical Authority Guides Strip inside Category Hubs */}
+      {relatedGuides.length > 0 && (
+        <section className="mb-10 p-5 bg-slate-50 border border-slate-200 rounded-xl">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h2 className="text-sm font-bold text-slate-900 inline-flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-slate-500" />
+              <span>
+                {activeHub ? `${activeHub.category} Reference Guides` : 'Featured Educational Guides'}
+              </span>
+            </h2>
+            <Link to="/guides" className="text-xs font-semibold text-blue-700 hover:text-blue-900">
+              All guides →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {relatedGuides.map((g) => (
+              <Link
+                key={g.slug}
+                to={g.path}
+                className="p-3 bg-white border border-slate-200/80 rounded-lg hover:border-slate-300 transition-colors group"
+              >
+                <div className="text-[11px] text-slate-500 mb-0.5">
+                  {g.category} · {g.readTime}
+                </div>
+                <div className="text-xs font-semibold text-slate-900 group-hover:text-blue-700 leading-snug">
+                  {g.title}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <FaqAccordion
         items={pageFaqs}

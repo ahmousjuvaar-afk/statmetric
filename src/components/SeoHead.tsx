@@ -7,7 +7,7 @@ interface SeoProps {
   description: string;
   path: string;
   breadcrumbs?: { name: string; path: string }[];
-  schemaType?: 'WebApplication' | 'Article' | 'WebSite' | 'CollectionPage';
+    schemaType?: 'WebApplication' | 'Article' | 'WebSite' | 'CollectionPage' | 'WebPage';
   faqItems?: { question: string; answer: string }[];
   noIndex?: boolean;
 }
@@ -41,7 +41,7 @@ export function SeoHead({
     setMetaTag('name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
 
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-    const canonicalUrl = `${CANONICAL_ORIGIN}${normalizedPath === '/' ? '' : normalizedPath}`;
+    const canonicalUrl = `${CANONICAL_ORIGIN}${normalizedPath}`;
     const ogImageUrl = `${CANONICAL_ORIGIN}/og-image.svg`;
 
     // 3. OpenGraph Tags (always anchored to canonical domain https://statmetric.org)
@@ -52,7 +52,7 @@ export function SeoHead({
     setMetaTag(
       'property',
       'og:type',
-      schemaType === 'WebSite' || schemaType === 'CollectionPage' ? 'website' : 'article'
+      schemaType === 'Article' ? 'article' : 'website'
     );
     setMetaTag('property', 'og:image', ogImageUrl);
 
@@ -79,7 +79,7 @@ export function SeoHead({
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'StatMetric',
-      url: CANONICAL_ORIGIN,
+      url: `${CANONICAL_ORIGIN}/`,
       logo: `${CANONICAL_ORIGIN}/favicon.svg`,
       description: 'Open quantitative computing & research toolkit.',
     };
@@ -90,7 +90,7 @@ export function SeoHead({
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           name: 'StatMetric',
-          url: CANONICAL_ORIGIN,
+          url: `${CANONICAL_ORIGIN}/`,
           description,
           publisher: orgSchema,
         });
@@ -105,7 +105,33 @@ export function SeoHead({
           isPartOf: {
             '@type': 'WebSite',
             name: 'StatMetric',
-            url: CANONICAL_ORIGIN,
+            url: `${CANONICAL_ORIGIN}/`,
+          },
+        });
+      } else if (schemaType === 'Article') {
+        schemas.push({
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: title.replace(/ \| StatMetric.*$/, ''),
+          description,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': canonicalUrl,
+          },
+          publisher: orgSchema,
+          inLanguage: 'en',
+        });
+      } else if (schemaType === 'WebPage') {
+        schemas.push({
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: title.replace(/ \| StatMetric.*$/, ''),
+          url: canonicalUrl,
+          description,
+          isPartOf: {
+            '@type': 'WebSite',
+            name: 'StatMetric',
+            url: `${CANONICAL_ORIGIN}/`,
           },
         });
       } else if (schemaType === 'WebApplication') {

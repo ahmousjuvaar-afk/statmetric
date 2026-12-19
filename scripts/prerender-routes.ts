@@ -172,6 +172,51 @@ function buildSnapshotList(): RouteSnapshot[] {
       ],
     },
     {
+      routePath: '/guides/confidence-interval-guide',
+      outFileRelative: 'guides/confidence-interval-guide/index.html',
+      title: 'How to Calculate & Interpret a Confidence Interval — Guide | StatMetric',
+      description:
+        "Step-by-step guide to calculating exact Student's t and Z confidence intervals with worked examples, assumptions, and proper frequentist interpretation.",
+      h1: 'How to Calculate & Interpret a Confidence Interval',
+      lead: 'Worked exact Student’s t interval derivation, margin of error, and long-run frequentist interpretation.',
+      schemaType: 'Article',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Guides', path: '/guides' },
+        { name: 'Confidence Intervals', path: '/guides/confidence-interval-guide' },
+      ],
+    },
+    {
+      routePath: '/guides/sample-size-guide',
+      outFileRelative: 'guides/sample-size-guide/index.html',
+      title: 'How to Determine Sample Size & Statistical Power — Guide | StatMetric',
+      description:
+        "Plan reliable studies and surveys: balance significance level (alpha), statistical power (1 - beta), effect size (Cohen's d), and finite population correction.",
+      h1: 'How to Determine Sample Size & Statistical Power',
+      lead: 'A priori experimental power planning and survey margin-of-error sample size formulas.',
+      schemaType: 'Article',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Guides', path: '/guides' },
+        { name: 'Sample Size & Power', path: '/guides/sample-size-guide' },
+      ],
+    },
+    {
+      routePath: '/guides/odds-ratio-vs-risk-ratio',
+      outFileRelative: 'guides/odds-ratio-vs-risk-ratio/index.html',
+      title: 'Odds Ratio vs. Risk Ratio Explained (With Worked 2×2 Example) | StatMetric',
+      description:
+        "Clear breakdown of Odds Ratio (OR) vs. Relative Risk (RR), Woolf confidence intervals, the rare-disease assumption, and Fisher's Exact test.",
+      h1: 'Understanding Odds Ratios vs. Risk Ratios',
+      lead: 'Exact 2×2 cohort formulas, worked numerical example, and when to report OR, RR, or Fisher’s Exact p.',
+      schemaType: 'Article',
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Guides', path: '/guides' },
+        { name: 'Odds Ratio vs. Risk Ratio', path: '/guides/odds-ratio-vs-risk-ratio' },
+      ],
+    },
+    {
       routePath: '/about',
       outFileRelative: 'about/index.html',
       title: 'About StatMetric — Quantitative Methodology & Platform Architecture | StatMetric',
@@ -232,13 +277,13 @@ function buildSnapshotList(): RouteSnapshot[] {
 
 function buildJsonLd(snap: RouteSnapshot): string {
   if (snap.noIndex) return '';
-  const canonicalUrl = `${CANONICAL_ORIGIN}${snap.routePath === '/' ? '' : snap.routePath}`;
+  const canonicalUrl = `${CANONICAL_ORIGIN}${snap.routePath}`;
   const schemas: Record<string, unknown>[] = [];
   const orgSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'StatMetric',
-    url: CANONICAL_ORIGIN,
+    url: `${CANONICAL_ORIGIN}/`,
     logo: `${CANONICAL_ORIGIN}/favicon.svg`,
     description: 'Open quantitative computing & research toolkit.',
   };
@@ -248,7 +293,7 @@ function buildJsonLd(snap: RouteSnapshot): string {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: 'StatMetric',
-      url: CANONICAL_ORIGIN,
+      url: `${CANONICAL_ORIGIN}/`,
       description: snap.description,
       publisher: orgSchema,
     });
@@ -265,6 +310,16 @@ function buildJsonLd(snap: RouteSnapshot): string {
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       publisher: orgSchema,
+    });
+  } else if (snap.schemaType === 'Article') {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: snap.title.replace(/ \| StatMetric.*$/, ''),
+      description: snap.description,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+      publisher: orgSchema,
+      inLanguage: 'en',
     });
   } else {
     schemas.push({
@@ -284,7 +339,7 @@ function buildJsonLd(snap: RouteSnapshot): string {
         '@type': 'ListItem',
         position: idx + 1,
         name: c.name,
-        item: `${CANONICAL_ORIGIN}${c.path === '/' ? '' : c.path}`,
+        item: `${CANONICAL_ORIGIN}${c.path}`,
       })),
     });
   }
@@ -295,7 +350,7 @@ function buildJsonLd(snap: RouteSnapshot): string {
 }
 
 function renderStaticHtml(templateHtml: string, snap: RouteSnapshot): string {
-  const canonicalUrl = `${CANONICAL_ORIGIN}${snap.routePath === '/' ? '' : snap.routePath}`;
+  const canonicalUrl = `${CANONICAL_ORIGIN}${snap.routePath}`;
   const robotsValue = snap.noIndex ? 'noindex, nofollow' : 'index, follow';
   const canonicalTag = snap.noIndex ? '' : `\n    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`;
   const ogUrlTag = snap.noIndex ? '' : `\n    <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`;
@@ -344,10 +399,15 @@ function renderStaticHtml(templateHtml: string, snap: RouteSnapshot): string {
     `<meta name="twitter:image" content="${CANONICAL_ORIGIN}/og-image.svg" />`
   );
 
+  // Strip any existing canonical, og:url, or statmetric-jsonld so prerendering is strictly idempotent
+  html = html.replace(/\s*<link rel="canonical"[^>]*\/?>/gi, '');
+  html = html.replace(/\s*<meta property="og:url"[^>]*\/?>/gi, '');
+  html = html.replace(/\s*<script id="statmetric-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/gi, '');
+
   // Inject canonical, og:url, and static JSON-LD right before </head>
   html = html.replace(
     '</head>',
-    `${canonicalTag}${ogUrlTag}\n    ${jsonLdTag}\n  </head>`
+    `${canonicalTag}${ogUrlTag}${jsonLdTag ? `\n    ${jsonLdTag}` : ''}\n  </head>`
   );
 
   // Inject meaningful non-empty semantic fallback content inside #root for crawlers without JS
@@ -355,7 +415,7 @@ function renderStaticHtml(templateHtml: string, snap: RouteSnapshot): string {
   const fallbackMain = `<div id="root"><main class="max-w-4xl mx-auto px-4 py-12 font-sans text-slate-900"><h1>${escapeHtml(
     snap.h1
   )}</h1><p>${escapeHtml(snap.lead)}</p>${snap.extraHtml ?? ''}<nav aria-label="Primary"><a href="/">Home</a> · <a href="/calculators">Calculators Directory</a> · <a href="/guides">Research Guides</a> · <a href="/about">About</a></nav></main></div>`;
-  html = html.replace('<div id="root"></div>', fallbackMain);
+  html = html.replace(/<div id="root">[\s\S]*?<\/div>/, fallbackMain);
 
   return html;
 }

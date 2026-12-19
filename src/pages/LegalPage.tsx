@@ -1,4 +1,4 @@
-import { useRouter, Link } from '../lib/router';
+import { Link } from '../lib/router';
 import { SeoHead } from '../components/SeoHead';
 import { ShieldCheck, Scale, ArrowLeft } from 'lucide-react';
 
@@ -15,6 +15,7 @@ export function LegalPage({ mode }: { mode: 'privacy' | 'terms' }) {
             : 'Terms of service, educational usage guidelines, and formal statistical calculation disclaimer for StatMetric.'
         }
         path={isPrivacy ? '/privacy' : '/terms'}
+        schemaType="WebPage"
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: isPrivacy ? 'Privacy Policy' : 'Terms of Use', path: isPrivacy ? '/privacy' : '/terms' },

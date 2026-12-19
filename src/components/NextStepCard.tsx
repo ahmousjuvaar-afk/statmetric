@@ -66,7 +66,9 @@ export function NextStepCard({ options }: NextStepCardProps) {
               ) : (
                 <Link
                   to={opt.path}
-                  onClick={() => trackClarityEvent('tool_navigation')}
+                  onClick={() =>
+                    trackClarityEvent('related_calculator_clicked')
+                  }
                   className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors pt-2 border-t border-slate-100"
                 >
                   <span>Open {opt.toolName}</span>

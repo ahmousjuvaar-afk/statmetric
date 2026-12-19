@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { RouterProvider, useRouter } from './lib/router';
-import { trackClarityEvent } from './lib/analytics/clarity';
-import { initGa4, trackGa4Event, trackGa4PageView } from './lib/analytics/ga4';
+import { trackAnalyticsEvent } from './lib/analytics/clarity';
+import { initGa4, trackGa4PageView } from './lib/analytics/ga4';
+import { recordRecentTool } from './lib/storage/recentTools';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { SearchModal } from './components/SearchModal';
@@ -80,6 +81,16 @@ const CATEGORY_SLUGS = new Set([
   'date-time',
 ]);
 
+const GUIDE_PATHS = new Set([
+  '/guides',
+  '/guides/what-is-a-p-value',
+  '/guides/sample-vs-population',
+  '/guides/normal-distribution-guide',
+  '/guides/confidence-interval-guide',
+  '/guides/sample-size-guide',
+  '/guides/odds-ratio-vs-risk-ratio',
+]);
+
 function AppContent() {
   const { currentPath } = useRouter();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -95,15 +106,22 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    if (lastTrackedPathRef.current !== currentPath) {
-      lastTrackedPathRef.current = currentPath;
-      trackGa4PageView(currentPath);
-      if (pathName.startsWith('/calculators/') && !CATEGORY_SLUGS.has(pathName.replace('/calculators/', ''))) {
-        trackClarityEvent('calculator_opened');
-        trackGa4Event('calculator_opened', { calculator_path: pathName });
+    if (lastTrackedPathRef.current !== pathName) {
+      lastTrackedPathRef.current = pathName;
+      trackGa4PageView(pathName);
+
+      if (pathName.startsWith('/calculators/')) {
+        const slug = pathName.replace('/calculators/', '');
+        if (!CATEGORY_SLUGS.has(slug)) {
+          recordRecentTool(pathName);
+          // Single dispatch: trackAnalyticsEvent sends to both Clarity and GA4 without double-counting
+          trackAnalyticsEvent('calculator_opened', { calculator_id: slug });
+        }
+      } else if (GUIDE_PATHS.has(pathName) && pathName !== '/guides') {
+        trackAnalyticsEvent('educational_guide_opened', { guide_path: pathName });
       }
     }
-  }, [currentPath, pathName]);
+  }, [pathName]);
 
   const renderPage = () => {
     if (pathName === '/') {
@@ -187,12 +205,7 @@ function AppContent() {
       case '/terms':
         return <LegalPage mode="terms" />;
       default:
-        if (
-          pathName === '/guides' ||
-          pathName === '/guides/what-is-a-p-value' ||
-          pathName === '/guides/sample-vs-population' ||
-          pathName === '/guides/normal-distribution-guide'
-        ) {
+        if (GUIDE_PATHS.has(pathName)) {
           return <GuidesPage />;
         }
         return <NotFoundPage onOpenSearch={openSearch} />;

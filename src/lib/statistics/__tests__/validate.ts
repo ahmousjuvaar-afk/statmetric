@@ -41,6 +41,8 @@ import { calculateOddsAndRiskRatio } from '../oddsRatio';
 import { parseItemResponseMatrix, calculateCronbachAlpha } from '../cronbachAlpha';
 import { CALCULATOR_CATALOG, CATEGORY_HUBS } from '../../../data/calculators';
 import { TOOL_ICON_MAP } from '../../../components/ToolIcon';
+import { searchCalculators } from '../../search/calculatorSearch';
+import { isProductionAnalyticsHost } from '../../analytics/ga4';
 
 interface TestResult {
   name: string;
@@ -612,6 +614,27 @@ export function runStatisticalTests(): { total: number; passed: number; results:
   });
   assertEqual('Cronbach Listwise excludes 1 missing row -> 5 valid', alphaRes.nValidRespondents, 5);
   assertEqual('Cronbach high consistency after reverse-coding Q3_neg (> 0.99)', alphaRes.rawAlpha > 0.99, true);
+
+  // --- 36. Smart Calculator Search (Intent Synonyms, Typo Tolerance, Filtering) ---
+  const spreadHits = searchCalculators('how spread out is my data');
+  assertEqual('Search "how spread out is my data" -> standard-deviation #1', spreadHits[0]?.item.id, 'standard-deviation');
+  const sigHits = searchCalculators('statistical significance');
+  assertEqual('Search "statistical significance" -> p-value #1', sigHits[0]?.item.id, 'p-value');
+  const typoHits = searchCalculators('regresion');
+  assertEqual('Search typo "regresion" -> correlation-regression', typoHits[0]?.item.id, 'correlation-regression');
+  const alphaHits = searchCalculators('likert reliability');
+  assertEqual('Search "likert reliability" -> cronbach-alpha-calculator', alphaHits[0]?.item.id, 'cronbach-alpha-calculator');
+  const finOnly = searchCalculators('payment', 'Finance');
+  assertEqual('Search category filter Finance returns only Finance tools', finOnly.every((m) => m.item.category === 'Finance'), true);
+  assertEqual('Catalog has 29 unique paths', new Set(CALCULATOR_CATALOG.map((c) => c.path)).size, 29);
+
+  // --- 37. Analytics Environment Separation ---
+  assertEqual('Analytics allows statmetric.org', isProductionAnalyticsHost('statmetric.org'), true);
+  assertEqual('Analytics allows www.statmetric.org', isProductionAnalyticsHost('www.statmetric.org'), true);
+  assertEqual('Analytics blocks localhost', isProductionAnalyticsHost('localhost'), false);
+  assertEqual('Analytics blocks 127.0.0.1', isProductionAnalyticsHost('127.0.0.1'), false);
+  assertEqual('Analytics blocks *.vercel.app preview', isProductionAnalyticsHost('statmetric-git-main.vercel.app'), false);
+  assertEqual('Analytics blocks *.run.app dev preview', isProductionAnalyticsHost('ais-dev-example.run.app'), false);
 
   const total = results.length;
   const passed = results.filter((r) => r.passed).length;

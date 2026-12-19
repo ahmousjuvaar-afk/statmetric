@@ -9,6 +9,7 @@ export function AboutPage() {
         title="About StatMetric — Mathematical Rigor & Platform Principles"
         description="Learn about StatMetric's mission to provide free, mathematically verified, client-side statistical utilities for researchers, students, and analysts."
         path="/about"
+        schemaType="WebPage"
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'About', path: '/about' },

@@ -114,7 +114,31 @@ export function Footer() {
                   to="/guides/what-is-a-p-value"
                   className="hover:text-slate-100 transition-colors"
                 >
-                  What is a P-Value (and what it isn’t)?
+                  What Is a P-Value?
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/guides/confidence-interval-guide"
+                  className="hover:text-slate-100 transition-colors"
+                >
+                  Confidence Intervals Guide
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/guides/sample-size-guide"
+                  className="hover:text-slate-100 transition-colors"
+                >
+                  Sample Size &amp; Power Guide
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/guides/odds-ratio-vs-risk-ratio"
+                  className="hover:text-slate-100 transition-colors"
+                >
+                  Odds Ratio vs. Risk Ratio
                 </Link>
               </li>
               <li>
@@ -122,7 +146,7 @@ export function Footer() {
                   to="/guides/sample-vs-population"
                   className="hover:text-slate-100 transition-colors"
                 >
-                  Sample vs. Population Standard Deviation
+                  Sample vs. Population SD
                 </Link>
               </li>
               <li>
@@ -130,15 +154,15 @@ export function Footer() {
                   to="/guides/normal-distribution-guide"
                   className="hover:text-slate-100 transition-colors"
                 >
-                  Understanding the Normal Bell Curve
+                  Normal Distribution Guide
                 </Link>
               </li>
               <li>
                 <Link
                   to="/guides"
-                  className="hover:text-slate-100 transition-colors"
+                  className="text-sky-400 hover:text-sky-300 transition-colors inline-flex items-center gap-1 font-medium pt-1"
                 >
-                  All Research Guides
+                  All 6 Research Guides →
                 </Link>
               </li>
             </ul>
