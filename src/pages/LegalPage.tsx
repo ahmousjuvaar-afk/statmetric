@@ -65,16 +65,16 @@ export function LegalPage({ mode }: { mode: 'privacy' | 'terms' }) {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-base font-bold text-slate-900">3. Analytics & Telemetry</h2>
+              <h2 className="text-base font-bold text-slate-900">3. Analytics &amp; Usage Measurement</h2>
               <p>
-                We do not track, capture, or inspect numeric input fields. Basic, privacy-respecting website usage metrics (such as aggregate page views and HTTP requests) may be analyzed solely to monitor platform availability and uptime.
+                We use <strong>Microsoft Clarity</strong> (and optionally Google Analytics 4 when enabled in production) to understand aggregate navigation patterns, usability issues, and site performance. Sensitive numeric and text calculator inputs are masked and are never intentionally transmitted to analytics tools.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-base font-bold text-slate-900">4. Third-Party Integrations & Advertising</h2>
+              <h2 className="text-base font-bold text-slate-900">4. Advertising &amp; Third-Party Scripts</h2>
               <p>
-                We do not sell user data to data brokers or advertising exchanges. Any future contextual display advertising will adhere strictly to privacy guidelines without tracking individual statistical datasets.
+                StatMetric uses <strong>Google AdSense</strong> to help keep all calculators free to use. Google and its partners may use cookies or similar technologies to serve and measure ads in accordance with Google&apos;s advertising policies and your browser or consent settings. We do not sell your personal calculation datasets to data brokers or transmit entered calculator values to advertising networks.
               </p>
             </section>
           </>

@@ -59,11 +59,6 @@ export function SearchModal({
         onClose();
         return;
       }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        onClose();
-        return;
-      }
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         setActiveIndex((prev) => (displayedMatches.length ? (prev + 1) % displayedMatches.length : 0));

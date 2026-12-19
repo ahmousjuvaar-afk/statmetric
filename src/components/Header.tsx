@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useRouter, Link } from '../lib/router';
 import { Search, Menu, X } from 'lucide-react';
-import { SearchModal } from './SearchModal';
 import { StatMetricLogo } from './StatMetricLogo';
 
-export function Header() {
+interface HeaderProps {
+  onOpenSearch?: () => void;
+}
+
+export function Header({ onOpenSearch }: HeaderProps) {
   const { currentPath } = useRouter();
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -62,7 +64,7 @@ export function Header() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setIsSearchOpen(true)}
+              onClick={() => onOpenSearch?.()}
               className="flex items-center gap-2 px-3 py-1.5 text-xs text-slate-500 bg-slate-100 hover:bg-slate-200/80 rounded-md border border-slate-200/80 transition-colors"
               aria-label="Search calculators and guides"
             >
@@ -79,6 +81,8 @@ export function Header() {
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md"
               aria-label="Toggle navigation menu"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation-menu"
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -87,7 +91,7 @@ export function Header() {
 
         {/* Mobile Dropdown Nav */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
+          <div id="mobile-navigation-menu" className="lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
@@ -129,8 +133,6 @@ export function Header() {
           </div>
         )}
       </header>
-
-      <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </>
   );
 }

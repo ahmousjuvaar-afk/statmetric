@@ -5,8 +5,9 @@ import { initGa4, trackGa4PageView } from './lib/analytics/ga4';
 import { recordRecentTool } from './lib/storage/recentTools';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { SearchModal } from './components/SearchModal';
 import { HomePage } from './pages/HomePage';
+
+const SearchModal = lazy(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal })));
 
 // Lazy-loaded route chunks for optimal code splitting
 const DirectoryPage = lazy(() => import('./pages/DirectoryPage').then((m) => ({ default: m.DirectoryPage })));
@@ -62,7 +63,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ de
 
 function PageSuspenseFallback() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 text-center">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 min-h-[60vh] text-center">
       <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900" />
       <p className="mt-3 text-xs font-medium text-slate-500">Loading workspace...</p>
     </div>
@@ -103,6 +104,17 @@ function AppContent() {
 
   useEffect(() => {
     initGa4();
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   useEffect(() => {
@@ -221,7 +233,7 @@ function AppContent() {
         Skip to main content
       </a>
 
-      <Header />
+      <Header onOpenSearch={openSearch} />
 
       <main id="main-content" className="flex-1">
         <Suspense fallback={<PageSuspenseFallback />}>{renderPage()}</Suspense>
@@ -229,7 +241,11 @@ function AppContent() {
 
       <Footer />
 
-      <SearchModal isOpen={isSearchOpen} onClose={closeSearch} />
+      {isSearchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal isOpen={isSearchOpen} onClose={closeSearch} />
+        </Suspense>
+      )}
     </div>
   );
 }

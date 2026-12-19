@@ -27,6 +27,11 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+function withBrandSuffix(rawTitle: string): string {
+  const cleaned = rawTitle.replace(/\s*\|\s*StatMetric\s*$/i, '').trim();
+  return cleaned.includes('StatMetric') ? cleaned : `${cleaned} | StatMetric`;
+}
+
 function buildSnapshotList(): RouteSnapshot[] {
   const snapshots: RouteSnapshot[] = [];
 
@@ -93,7 +98,7 @@ function buildSnapshotList(): RouteSnapshot[] {
     snapshots.push({
       routePath: tool.path,
       outFileRelative: `${tool.path.slice(1)}/index.html`,
-      title: `${tool.seoTitle} | StatMetric`,
+      title: withBrandSuffix(tool.seoTitle),
       description: tool.seoDescription,
       h1: tool.name,
       lead: tool.description,
@@ -219,11 +224,11 @@ function buildSnapshotList(): RouteSnapshot[] {
     {
       routePath: '/about',
       outFileRelative: 'about/index.html',
-      title: 'About StatMetric — Quantitative Methodology & Platform Architecture | StatMetric',
+      title: 'About StatMetric — Mathematical Rigor & Platform Principles',
       description:
-        'Learn about StatMetric numerical methods, Lanczos Gamma accuracy, client-side data privacy, and zero-login educational mission.',
+        "Learn about StatMetric's mission to provide free, mathematically verified, client-side statistical utilities for researchers, students, and analysts.",
       h1: 'About StatMetric',
-      lead: 'Peer-reviewed numerical precision and 100% client-side privacy for mathematics, statistics, research, finance, and health.',
+      lead: 'Peer-reviewed numerical precision and client-side privacy for mathematics, statistics, research, finance, and health.',
       schemaType: 'WebPage',
       breadcrumbs: [
         { name: 'Home', path: '/' },
@@ -233,9 +238,9 @@ function buildSnapshotList(): RouteSnapshot[] {
     {
       routePath: '/privacy',
       outFileRelative: 'privacy/index.html',
-      title: 'Privacy Policy | StatMetric',
+      title: 'Privacy Policy — 100% Client-Side Computation | StatMetric',
       description:
-        'StatMetric Privacy Policy detailing client-side computation privacy, analytics usage, and Google AdSense disclosures.',
+        'StatMetric privacy commitments: client-side computation, zero storage of user datasets, Microsoft Clarity analytics disclosure, and Google AdSense notice.',
       h1: 'Privacy Policy',
       lead: 'How StatMetric protects user privacy with browser-local quantitative computations.',
       schemaType: 'WebPage',
@@ -247,9 +252,9 @@ function buildSnapshotList(): RouteSnapshot[] {
     {
       routePath: '/terms',
       outFileRelative: 'terms/index.html',
-      title: 'Terms of Use | StatMetric',
+      title: 'Terms of Use & Statistical Disclaimer | StatMetric',
       description:
-        'Terms of Use and educational/informational disclaimers for StatMetric quantitative calculators.',
+        'Terms of service, educational usage guidelines, and formal statistical calculation disclaimer for StatMetric.',
       h1: 'Terms of Use',
       lead: 'Educational scope, limitation of liability, and verification guidelines for StatMetric tools.',
       schemaType: 'WebPage',
@@ -295,6 +300,7 @@ function buildJsonLd(snap: RouteSnapshot): string {
       name: 'StatMetric',
       url: `${CANONICAL_ORIGIN}/`,
       description: snap.description,
+      inLanguage: 'en',
       publisher: orgSchema,
     });
     schemas.push(orgSchema);
@@ -307,6 +313,7 @@ function buildJsonLd(snap: RouteSnapshot): string {
       operatingSystem: 'All',
       url: canonicalUrl,
       description: snap.description,
+      inLanguage: 'en',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       publisher: orgSchema,
@@ -328,6 +335,12 @@ function buildJsonLd(snap: RouteSnapshot): string {
       name: snap.title.replace(/ \| StatMetric.*$/, ''),
       url: canonicalUrl,
       description: snap.description,
+      inLanguage: 'en',
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'StatMetric',
+        url: `${CANONICAL_ORIGIN}/`,
+      },
     });
   }
 
@@ -381,6 +394,10 @@ function renderStaticHtml(templateHtml: string, snap: RouteSnapshot): string {
   html = html.replace(
     /<meta property="og:description" content="[^"]*"\s*\/?>/,
     `<meta property="og:description" content="${escapeHtml(snap.description)}" />`
+  );
+  html = html.replace(
+    /<meta property="og:type" content="[^"]*"\s*\/?>/,
+    `<meta property="og:type" content="${snap.schemaType === 'Article' ? 'article' : 'website'}" />`
   );
   html = html.replace(
     /<meta property="og:image" content="[^"]*"\s*\/?>/,

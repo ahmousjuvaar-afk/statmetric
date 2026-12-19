@@ -66,7 +66,7 @@
   <g transform="translate(750, 500)">
     <rect x="0" y="0" width="220" height="48" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
     <text x="110" y="30" text-anchor="middle" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="16" font-weight="600" fill="#cbd5e1">
-      Verified Zero Telemetry
+      Zero Data Storage
     </text>
   </g>
 </svg>

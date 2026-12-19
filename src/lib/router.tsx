@@ -46,6 +46,9 @@ export type AppRoute =
   // Editorial & Info
   | '/guides'
   | '/guides/what-is-a-p-value'
+  | '/guides/confidence-interval-guide'
+  | '/guides/sample-size-guide'
+  | '/guides/odds-ratio-vs-risk-ratio'
   | '/guides/sample-vs-population'
   | '/guides/normal-distribution-guide'
   | '/about'

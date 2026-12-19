@@ -92,6 +92,7 @@ export function SeoHead({
           name: 'StatMetric',
           url: `${CANONICAL_ORIGIN}/`,
           description,
+          inLanguage: 'en',
           publisher: orgSchema,
         });
         schemas.push(orgSchema);
@@ -102,6 +103,7 @@ export function SeoHead({
           name: title.replace(/ \| StatMetric.*$/, ''),
           url: canonicalUrl,
           description,
+          inLanguage: 'en',
           isPartOf: {
             '@type': 'WebSite',
             name: 'StatMetric',
@@ -128,6 +130,7 @@ export function SeoHead({
           name: title.replace(/ \| StatMetric.*$/, ''),
           url: canonicalUrl,
           description,
+          inLanguage: 'en',
           isPartOf: {
             '@type': 'WebSite',
             name: 'StatMetric',
@@ -143,6 +146,7 @@ export function SeoHead({
           operatingSystem: 'All',
           url: canonicalUrl,
           description,
+          inLanguage: 'en',
           isAccessibleForFree: true,
           offers: {
             '@type': 'Offer',
@@ -162,7 +166,7 @@ export function SeoHead({
           '@type': 'ListItem',
           position: idx + 1,
           name: crumb.name,
-          item: `${CANONICAL_ORIGIN}${crumb.path === '/' ? '' : crumb.path}`,
+          item: `${CANONICAL_ORIGIN}${crumb.path === '/' ? '/' : crumb.path}`,
         })),
       });
     }
