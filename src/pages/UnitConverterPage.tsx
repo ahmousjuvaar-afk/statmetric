@@ -132,15 +132,18 @@ export function UnitConverterPage() {
         <div data-clarity-mask="true" className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
           {/* From Input */}
           <div className="md:col-span-5 space-y-2">
-            <label className="block text-xs font-semibold text-slate-700">From</label>
+            <label htmlFor="unit-from-value" className="block text-xs font-semibold text-slate-700">From</label>
             <input
+              id="unit-from-value"
               type="number"
+              inputMode="decimal"
               placeholder="e.g. 1"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               className="w-full px-3 py-2.5 text-lg font-bold bg-slate-50 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 font-mono"
             />
             <select
+              aria-label="Source unit"
               value={fromUnit}
               onChange={(e) => setFromUnit(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md font-medium text-slate-800"
@@ -179,16 +182,22 @@ export function UnitConverterPage() {
                 </button>
               )}
             </div>
-            <div className="w-full px-3 py-2.5 text-lg font-bold bg-slate-50 border border-slate-200 rounded-md font-mono text-blue-600 truncate min-h-[46px] flex items-center">
+            <div
+              aria-live="polite"
+              className="w-full px-3 py-2.5 text-lg font-bold bg-slate-50 border border-slate-200 rounded-md font-mono text-blue-600 min-h-[46px] flex items-center"
+            >
               {conversion.error ? (
-                <span role="alert" className="text-xs text-rose-600 font-normal">{conversion.error}</span>
+                <span role="alert" className="text-xs text-rose-600 font-normal leading-snug break-words">
+                  {conversion.error}
+                </span>
               ) : conversion.data ? (
-                conversion.data.formatted
+                <span className="truncate">{conversion.data.formatted}</span>
               ) : (
                 <span className="text-sm font-normal text-slate-400">Result</span>
               )}
             </div>
             <select
+              aria-label="Target unit"
               value={toUnit}
               onChange={(e) => setToUnit(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md font-medium text-slate-800"

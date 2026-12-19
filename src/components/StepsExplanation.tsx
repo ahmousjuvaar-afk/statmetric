@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronDown, Calculator, BookOpen } from 'lucide-react';
+import { trackAnalyticsEvent } from '../lib/analytics/clarity';
 
 interface Step {
   title: string;
@@ -20,12 +21,22 @@ export function StepsExplanation({
   defaultExpanded = false,
 }: StepsExplanationProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const hasTrackedRef = useRef(false);
+
+  const handleToggle = () => {
+    const next = !isExpanded;
+    setIsExpanded(next);
+    if (next && !hasTrackedRef.current) {
+      hasTrackedRef.current = true;
+      trackAnalyticsEvent('interpretation_viewed', { section: 'step_by_step' });
+    }
+  };
 
   return (
     <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
       <button
         type="button"
-        onClick={() => setIsExpanded(!isExpanded)}
+        onClick={handleToggle}
         className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500"
         aria-expanded={isExpanded}
       >

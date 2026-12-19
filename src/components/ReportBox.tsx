@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Copy, Check, FileText, Download, Share2 } from 'lucide-react';
 import { trackAnalyticsEvent } from '../lib/analytics/clarity';
 import { CANONICAL_ORIGIN } from './SeoHead';
@@ -20,9 +20,13 @@ export function ReportBox({
 }: ReportBoxProps) {
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
+  const hasTrackedCompletionRef = useRef(false);
 
   useEffect(() => {
-    trackAnalyticsEvent('calculation_completed');
+    if (!hasTrackedCompletionRef.current && apaString) {
+      hasTrackedCompletionRef.current = true;
+      trackAnalyticsEvent('calculation_completed');
+    }
   }, [apaString]);
 
   const handleCopy = async () => {

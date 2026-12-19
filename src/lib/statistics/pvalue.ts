@@ -367,7 +367,8 @@ function generateDistributionPoints(
       } else if (tail === 'right_tailed') {
         inTail = x >= stat;
       } else {
-        inTail = x >= stat;
+        const cdfAtStat = dist === 'chisquare' ? chiSquareCdf(stat, df) : fCdf(stat, df, df2);
+        inTail = cdfAtStat < 0.5 ? x <= stat : x >= stat;
       }
     }
 

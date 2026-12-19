@@ -153,7 +153,7 @@ export const UNIT_DOMAINS: Record<UnitDomain, DomainConfig> = {
     domain: 'data',
     name: 'Data & Digital Storage',
     baseUnit: 'byte',
-    description: 'Convert between bits, bytes, kilobytes, megabytes, gigabytes, and terabytes (binary 1024 base).',
+    description: 'Convert between bits, bytes, and binary 1024-base kilobytes (KiB), megabytes (MiB), gigabytes (GiB), and terabytes (TiB). Note: storage drive manufacturers often use decimal SI base 1000.',
     units: [
       { id: 'bit', name: 'Bit', symbol: 'b', toBase: (v) => v / 8, fromBase: (b) => b * 8 },
       { id: 'byte', name: 'Byte', symbol: 'B', toBase: (v) => v, fromBase: (b) => b },
@@ -180,12 +180,21 @@ export function convertUnits(
   const fromDef = config.units.find((u) => u.id === fromUnitId);
   const toDef = config.units.find((u) => u.id === toUnitId);
 
+  if (!Number.isFinite(value)) {
+    throw new Error('Please enter a valid finite numeric value.');
+  }
+
   if (!fromDef || !toDef) {
     throw new Error('Invalid source or target unit.');
   }
 
   // Convert to base, then to target
   const baseValue = fromDef.toBase(value);
+  if (domain === 'temperature' && baseValue < -273.15 - 1e-9) {
+    throw new Error(
+      'Temperature cannot be below absolute zero (−273.15 °C, −459.67 °F, or 0 K).'
+    );
+  }
   const targetValue = toDef.fromBase(baseValue);
 
   // Generate overview table for all units in this domain

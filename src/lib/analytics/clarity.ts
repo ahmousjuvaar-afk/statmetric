@@ -18,7 +18,8 @@ export type StatMetricAnalyticsEvent =
   | 'category_selected'
   | 'result_copied'
   | 'report_downloaded'
-  | 'calculator_link_shared';
+  | 'calculator_link_shared'
+  | 'interpretation_viewed';
 
 /**
  * Safely dispatches a non-PII custom event to Microsoft Clarity and GA4 (when configured).

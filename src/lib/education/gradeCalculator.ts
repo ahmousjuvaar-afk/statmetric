@@ -61,7 +61,7 @@ export function calculateFinalExamNeeded(input: FinalExamInput): FinalExamResult
   if (requiredScore <= 0) {
     status = 'achieved';
     statusMessage = 'Target Already Guaranteed!';
-    advice = `Even if you score 0% on the final exam, your current grade already guarantees at least ${currentContribution.toFixed(1)}%, which exceeds your target of ${targetGrade}%.`;
+    advice = `Even if you score 0% on the final exam, your current grade already guarantees at least ${currentContribution.toFixed(1)}%, which meets or exceeds your target of ${targetGrade}%.`;
   } else if (requiredScore <= 60) {
     status = 'easy';
     statusMessage = 'Comfortably Achievable';
@@ -119,6 +119,12 @@ export function calculateWeightedGrade(categories: GradeCategory[]): WeightedGra
   let totalPoints = 0;
 
   const breakdown = categories.map((cat) => {
+    if (!Number.isFinite(cat.weight) || cat.weight < 0) {
+      throw new Error(`Category "${cat.name || 'Item'}" weight must be a finite non-negative number.`);
+    }
+    if (!Number.isFinite(cat.score) || cat.score < 0) {
+      throw new Error(`Category "${cat.name || 'Item'}" score must be a finite non-negative number.`);
+    }
     const points = (cat.score * cat.weight) / 100;
     totalWeight += cat.weight;
     totalPoints += points;

@@ -17,17 +17,29 @@ export interface SimplifyRatioResult {
 }
 
 export function simplifyRatio(a: number, b: number, c?: number): SimplifyRatioResult {
+  if (!Number.isFinite(a) || !Number.isFinite(b) || (c !== undefined && !Number.isFinite(c))) {
+    throw new Error('Ratio terms must be valid finite numbers.');
+  }
   if (a <= 0 || b <= 0 || (c !== undefined && c <= 0)) {
     throw new Error('Ratio terms must be positive numbers.');
   }
 
-  // Handle decimals by finding multiplier to make all integers
+  // Handle decimals & scientific notation (e.g., 1e-5) accurately
   const getDecimals = (n: number) => {
-    const s = n.toString();
+    const s = n.toString().toLowerCase();
+    if (s.includes('e')) {
+      const [mantissa, expStr] = s.split('e');
+      const exp = parseInt(expStr, 10);
+      const mantDec = (mantissa.split('.')[1] || '').length;
+      return Math.max(0, mantDec - exp);
+    }
     const idx = s.indexOf('.');
     return idx >= 0 ? s.length - idx - 1 : 0;
   };
   const maxDec = Math.max(getDecimals(a), getDecimals(b), c !== undefined ? getDecimals(c) : 0);
+  if (maxDec > 12) {
+    throw new Error('Ratio terms have too many decimal places (maximum 12 supported for exact GCD simplification).');
+  }
   const factor = Math.pow(10, maxDec);
 
   const intA = Math.round(a * factor);
@@ -91,10 +103,16 @@ export function solveProportion(
     throw new Error('Please leave exactly one value blank to solve for it.');
   }
 
+  const knownValues = [a, b, c, d].filter((x): x is number => x !== null && !isNaN(x));
+  if (knownValues.some((x) => !Number.isFinite(x))) {
+    throw new Error('All known proportion values must be valid finite numbers.');
+  }
+
   const steps: { title: string; content: string }[] = [];
 
   if (a === null) {
-    if (d === 0) throw new Error('D cannot be 0.');
+    if (d === 0) throw new Error('D cannot be 0 (denominator of C / D).');
+    if (b === 0) throw new Error('B cannot be 0 (denominator of A / B).');
     const val = ((b as number) * (c as number)) / (d as number);
     steps.push({
       title: 'Cross Multiply',
@@ -113,7 +131,8 @@ export function solveProportion(
   }
 
   if (b === null) {
-    if (c === 0) throw new Error('C cannot be 0.');
+    if (c === 0) throw new Error('C cannot be 0 when solving for denominator B.');
+    if (d === 0) throw new Error('D cannot be 0 (denominator of C / D).');
     const val = ((a as number) * (d as number)) / (c as number);
     steps.push({
       title: 'Cross Multiply',
@@ -132,7 +151,8 @@ export function solveProportion(
   }
 
   if (c === null) {
-    if (b === 0) throw new Error('B cannot be 0.');
+    if (b === 0) throw new Error('B cannot be 0 (denominator of A / B).');
+    if (d === 0) throw new Error('D cannot be 0 (denominator of C / D).');
     const val = ((a as number) * (d as number)) / (b as number);
     steps.push({
       title: 'Cross Multiply',
@@ -151,7 +171,8 @@ export function solveProportion(
   }
 
   // d === null
-  if (a === 0) throw new Error('A cannot be 0.');
+  if (a === 0) throw new Error('A cannot be 0 when solving for denominator D.');
+  if (b === 0) throw new Error('B cannot be 0 (denominator of A / B).');
   const val = ((b as number) * (c as number)) / (a as number);
   steps.push({
     title: 'Cross Multiply',

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { BookOpen, CheckSquare, GraduationCap, ChevronDown } from 'lucide-react';
+import { trackAnalyticsEvent } from '../lib/analytics/clarity';
 
 interface LearnVerifyBoxProps {
   learnNotes: {
@@ -21,6 +22,16 @@ export function LearnVerifyBox({
 }: LearnVerifyBoxProps) {
   const [activeTab, setActiveTab] = useState<'learn' | 'verify'>('learn');
   const [isExpanded, setIsExpanded] = useState(false);
+  const hasTrackedRef = useRef(false);
+
+  const openSection = (tab: 'learn' | 'verify') => {
+    setActiveTab(tab);
+    setIsExpanded(true);
+    if (!hasTrackedRef.current) {
+      hasTrackedRef.current = true;
+      trackAnalyticsEvent('interpretation_viewed', { section: `learn_verify_${tab}` });
+    }
+  };
 
   return (
     <div className="border border-slate-200 rounded-xl bg-white overflow-hidden shadow-xs">
@@ -29,10 +40,7 @@ export function LearnVerifyBox({
           <button
             type="button"
             aria-pressed={activeTab === 'learn' && isExpanded}
-            onClick={() => {
-              setActiveTab('learn');
-              setIsExpanded(true);
-            }}
+            onClick={() => openSection('learn')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
               activeTab === 'learn' && isExpanded
                 ? 'bg-white text-slate-900 shadow-xs font-semibold'
@@ -45,10 +53,7 @@ export function LearnVerifyBox({
           <button
             type="button"
             aria-pressed={activeTab === 'verify' && isExpanded}
-            onClick={() => {
-              setActiveTab('verify');
-              setIsExpanded(true);
-            }}
+            onClick={() => openSection('verify')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
               activeTab === 'verify' && isExpanded
                 ? 'bg-white text-slate-900 shadow-xs font-semibold'

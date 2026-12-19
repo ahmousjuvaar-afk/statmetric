@@ -98,9 +98,12 @@ export function getGradePoints(gradeStr: string, scale: GpaScaleType, customPoin
   const found = scaleDef.grades.find((g) => g.grade.toLowerCase() === gradeStr.toLowerCase().trim());
   if (found) return found.points;
 
-  // Try numeric input
-  const num = parseFloat(gradeStr);
-  if (!isNaN(num)) return num;
+  // Strict numeric input (rejects partial strings like "3.5xyz")
+  const trimmed = gradeStr.trim();
+  if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
+    const num = Number(trimmed);
+    if (Number.isFinite(num) && num >= 0 && num <= scaleDef.maxGpa) return num;
+  }
 
   return 0.0;
 }
@@ -117,7 +120,7 @@ export function calculateSemesterGpa(
   const validCourses = courses.filter((c) => Number.isFinite(c.credits) && c.credits > 0);
 
   const breakdown = validCourses.map((c) => {
-    const pointsPerCredit = getGradePoints(c.grade, scale, c.customPoints);
+    const pointsPerCredit = Math.max(0, getGradePoints(c.grade, scale, c.customPoints));
     const coursePoints = pointsPerCredit * c.credits;
     totalCredits += c.credits;
     totalGradePoints += coursePoints;
@@ -152,7 +155,14 @@ export function calculateSemesterGpa(
   let cumulativeCgpa: number | undefined;
   let combinedTotalCredits: number | undefined;
 
-  if (priorGpa !== undefined && priorCredits !== undefined && priorCredits > 0) {
+  if (
+    priorGpa !== undefined &&
+    priorCredits !== undefined &&
+    Number.isFinite(priorGpa) &&
+    Number.isFinite(priorCredits) &&
+    priorGpa >= 0 &&
+    priorCredits > 0
+  ) {
     const priorPoints = priorGpa * priorCredits;
     const combinedPoints = priorPoints + totalGradePoints;
     combinedTotalCredits = priorCredits + totalCredits;

@@ -76,8 +76,10 @@ export function calculateLoanAmortization(input: LoanInput): LoanResult {
   const scheduledPayment =
     periodicRate === 0
       ? principal / totalPeriodsBaseline
-      : (principal * periodicRate * Math.pow(1 + periodicRate, totalPeriodsBaseline)) /
-        (Math.pow(1 + periodicRate, totalPeriodsBaseline) - 1);
+      : (() => {
+          const growthMinusOne = Math.expm1(totalPeriodsBaseline * Math.log1p(periodicRate));
+          return (principal * periodicRate * (1 + growthMinusOne)) / growthMinusOne;
+        })();
 
   const totalPaidBaseline = scheduledPayment * totalPeriodsBaseline;
   const totalInterestBaseline = Math.max(0, totalPaidBaseline - principal);

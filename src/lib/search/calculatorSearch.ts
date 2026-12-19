@@ -21,6 +21,16 @@ const STOP_WORDS = new Set([
  */
 const INTENT_SYNONYMS: { phrases: string[]; toolIds: string[]; hint: string }[] = [
   {
+    phrases: ['average', 'arithmetic mean', 'mean value', 'find mean', 'sample mean', 'median', 'central tendency'],
+    toolIds: ['descriptive-statistics', 'standard-deviation'],
+    hint: 'Calculates mean, median & central tendency',
+  },
+  {
+    phrases: ['standard error', 'sem', 'se mean', 'standard error of the mean'],
+    toolIds: ['standard-deviation', 'descriptive-statistics', 'confidence-interval'],
+    hint: 'Computes standard error of the mean (SE)',
+  },
+  {
     phrases: ['spread out', 'variability', 'dispersion', 'deviation', 'how spread', 'scatter', 'consistency of numbers'],
     toolIds: ['standard-deviation', 'descriptive-statistics'],
     hint: 'Measures data spread & variability',
@@ -76,7 +86,7 @@ const INTENT_SYNONYMS: { phrases: string[]; toolIds: string[]; hint: string }[] 
     hint: 'Gaussian probability & percentiles',
   },
   {
-    phrases: ['standardize', 'standard score', 'how many standard deviations'],
+    phrases: ['standardize', 'standard score', 'how many standard deviations', 'zscore', 'z score'],
     toolIds: ['z-score', 'normal-distribution'],
     hint: 'Standardizes raw values to z-scores',
   },
@@ -213,10 +223,18 @@ export function searchCalculators(
 
   const qTokens = tokenize(rawQuery);
 
-  // Pre-compute synonym boosts for phrase hits
+  const hasPhraseBoundary = (text: string, phrase: string): boolean => {
+    const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?:^|\\s)${escaped}(?:$|\\s)`).test(text);
+  };
+
+  // Pre-compute synonym boosts using whole-word/phrase boundaries to prevent false substring hits
+  // (e.g., preventing 'age' inside 'average' or 'mortgage' from matching date-calculator)
   const synonymBoosts = new Map<string, { boost: number; hint: string }>();
   for (const group of INTENT_SYNONYMS) {
-    const matchedPhrase = group.phrases.some((p) => qNorm.includes(p) || p.includes(qNorm));
+    const matchedPhrase = group.phrases.some(
+      (p) => hasPhraseBoundary(qNorm, p) || (qNorm.length >= 4 && hasPhraseBoundary(p, qNorm))
+    );
     if (matchedPhrase) {
       group.toolIds.forEach((id, idx) => {
         const boost = Math.max(20, 48 - idx * 10);
@@ -267,18 +285,30 @@ export function searchCalculators(
     }
 
     // 3. Token-level scoring with lightweight typo tolerance
+    const qCompact = qNorm.replace(/\s+/g, '');
+    const nameCompact = nameNorm.replace(/\s+/g, '');
+    if (qCompact.length >= 4 && nameCompact.includes(qCompact)) {
+      score += 45;
+    }
+
     let matchedTokens = 0;
     for (const token of qTokens) {
-      if (nameNorm.includes(token)) {
-        score += 22;
+      if (hasPhraseBoundary(nameNorm, token)) {
+        score += 24;
         matchedTokens++;
-      } else if (keywordsNorm.some((k) => k.includes(token))) {
+      } else if (nameNorm.includes(token) && token.length >= 4) {
         score += 18;
         matchedTokens++;
-      } else if (subNorm.includes(token) || catNorm.includes(token)) {
+      } else if (keywordsNorm.some((k) => hasPhraseBoundary(k, token))) {
+        score += 20;
+        matchedTokens++;
+      } else if (keywordsNorm.some((k) => k.includes(token) && token.length >= 4)) {
+        score += 14;
+        matchedTokens++;
+      } else if (hasPhraseBoundary(subNorm, token) || hasPhraseBoundary(catNorm, token)) {
         score += 10;
         matchedTokens++;
-      } else if (descNorm.includes(token)) {
+      } else if (hasPhraseBoundary(descNorm, token)) {
         score += 7;
         matchedTokens++;
       } else if (token.length >= 4) {
@@ -295,6 +325,11 @@ export function searchCalculators(
     // Bonus when all meaningful tokens match
     if (qTokens.length > 1 && matchedTokens === qTokens.length) {
       score += 24;
+    }
+
+    // Require all meaningful tokens for multi-word queries unless a synonym or strong exact phrase matched
+    if (qTokens.length > 1 && matchedTokens < qTokens.length && !syn && !nameNorm.includes(qNorm) && !keywordsNorm.some((k) => k.includes(qNorm))) {
+      score = 0;
     }
 
     if (score > 0) {

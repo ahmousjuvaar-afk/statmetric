@@ -266,13 +266,23 @@ export function ChiSquarePage() {
         </div>
 
         {/* Results Overview */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="lg:col-span-5 space-y-4" aria-live="polite">
           {result.error ? (
             <div role="alert" className="p-6 bg-white border border-slate-200 rounded-xl text-center">
               <span className="text-xs text-rose-600 font-medium">{result.error}</span>
             </div>
           ) : result.data ? (
             <>
+              {result.data.assumptionWarning && (
+                <div
+                  role="status"
+                  className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-950 leading-relaxed"
+                >
+                  <strong className="font-semibold block mb-0.5">Assumption Check</strong>
+                  {result.data.assumptionWarning}
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-3 bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
                 <div className="p-3 bg-emerald-50/70 border border-emerald-100 rounded-lg text-center">
                   <span className="text-[11px] text-emerald-800 font-medium block">Chi-Square (χ²)</span>

@@ -16,6 +16,10 @@ export interface ChiSquareResult {
   expectedMatrix: number[][];
   observedMatrix: number[][];
   contributions: number[][];
+  minExpected: number;
+  cellsBelow5: number;
+  pctCellsBelow5: number;
+  assumptionWarning: string | null;
   apaReport: string;
 }
 
@@ -98,6 +102,24 @@ export function calculateChiSquareIndependence(
     pValue < 0.001 ? '< .001' : `= ${pValue.toFixed(3)}`
   }, V = ${cramersV.toFixed(2)}`;
 
+  const totalCells = rows * cols;
+  let minExpected = Infinity;
+  let cellsBelow5 = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const e = expectedMatrix[r][c];
+      if (e < minExpected) minExpected = e;
+      if (e < 5) cellsBelow5++;
+    }
+  }
+  const pctCellsBelow5 = (cellsBelow5 / totalCells) * 100;
+  let assumptionWarning: string | null = null;
+  if (minExpected < 1) {
+    assumptionWarning = `Cochran's assumption violated: at least one expected cell frequency is below 1 (minimum E = ${minExpected.toFixed(2)}). The Pearson χ² approximation may be unreliable; consider Fisher's exact test (for 2×2 tables) or pooling sparse categories.`;
+  } else if (pctCellsBelow5 > 20) {
+    assumptionWarning = `Cochran's assumption caution: ${cellsBelow5} of ${totalCells} cells (${pctCellsBelow5.toFixed(0)}%) have expected frequencies below 5 (minimum E = ${minExpected.toFixed(2)}). Standard practice expects at least 80% of cells to have E ≥ 5.`;
+  }
+
   return {
     chiSquare,
     df,
@@ -110,6 +132,10 @@ export function calculateChiSquareIndependence(
     expectedMatrix,
     observedMatrix: observed,
     contributions,
+    minExpected,
+    cellsBelow5,
+    pctCellsBelow5,
+    assumptionWarning,
     apaReport,
   };
 }

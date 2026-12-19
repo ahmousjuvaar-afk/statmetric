@@ -35,6 +35,9 @@ export function lcm(a: number, b: number): number {
 }
 
 export function simplifyFraction(num: number, den: number): Fraction {
+  if (!Number.isFinite(num) || !Number.isFinite(den) || !Number.isInteger(num) || !Number.isInteger(den)) {
+    throw new Error('Numerator and denominator must be whole integers.');
+  }
   if (den === 0) throw new Error('Denominator cannot be zero');
   if (num === 0) return { numerator: 0, denominator: 1 };
 
@@ -56,6 +59,18 @@ export function calculateFractions(
   f2: Fraction,
   op: FractionOperation
 ): FractionResult {
+  if (
+    !Number.isFinite(f1.numerator) ||
+    !Number.isFinite(f1.denominator) ||
+    !Number.isFinite(f2.numerator) ||
+    !Number.isFinite(f2.denominator) ||
+    !Number.isInteger(f1.numerator) ||
+    !Number.isInteger(f1.denominator) ||
+    !Number.isInteger(f2.numerator) ||
+    !Number.isInteger(f2.denominator)
+  ) {
+    throw new Error('All fraction numerators and denominators must be whole integers.');
+  }
   if (f1.denominator === 0 || f2.denominator === 0) {
     throw new Error('Denominator cannot be zero.');
   }

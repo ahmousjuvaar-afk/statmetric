@@ -17,14 +17,14 @@ import {
 import { calculatePValue } from '../pvalue';
 import { calculateNormalDist } from '../normalDist';
 import { calculateStandardDeviation, parseDatasetInput } from '../standardDev';
-import { calculateSemesterGpa } from '../../education/gpa';
-import { calculateFinalExamNeeded } from '../../education/gradeCalculator';
+import { calculateSemesterGpa, getGradePoints } from '../../education/gpa';
+import { calculateFinalExamNeeded, calculateWeightedGrade } from '../../education/gradeCalculator';
 import { calculateTTest } from '../ttest';
 import { calculateConfidenceInterval } from '../confidenceInterval';
 import { calculateZScore } from '../zscore';
 import { calculateDescriptiveStats } from '../descriptive';
 import { MathExpressionEvaluator } from '../../math/calculatorEngine';
-import { calculateFractions } from '../../math/fractions';
+import { calculateFractions, simplifyFraction } from '../../math/fractions';
 import { calculatePercentage } from '../../math/percentages';
 import { simplifyRatio, solveProportion } from '../../math/ratios';
 import { convertUnits } from '../../converters/units';
@@ -857,6 +857,78 @@ export function runStatisticalTests(): { total: number; passed: number; results:
       tSigCheck.interpretation.includes('practically meaningful difference'),
     true
   );
+
+  // --- Phase 3: Search, Edge-Case, Assumption & Numerical Stability Regressions ---
+  const avgIds = searchCalculators('average').map((m) => m.item.id);
+  assertEqual('Search "average" returns descriptive-statistics & excludes date-calculator', avgIds.includes('descriptive-statistics') && !avgIds.includes('date-calculator'), true);
+
+  const mortgageIds = searchCalculators('mortgage').map((m) => m.item.id);
+  assertEqual('Search "mortgage" puts loan-calculator first & excludes date-calculator', mortgageIds[0] === 'loan-calculator' && !mortgageIds.includes('date-calculator'), true);
+
+  const seIds = searchCalculators('standard error').map((m) => m.item.id);
+  assertEqual('Search "standard error" excludes scientific-calculator', !seIds.includes('scientific-calculator'), true);
+
+  const zIds = searchCalculators('zscore').map((m) => m.item.id);
+  assertEqual('Search "zscore" ranks z-score first', zIds[0] === 'z-score', true);
+
+  const sciRatio = simplifyRatio(1e-5, 2e-5);
+  assertEqual('simplifyRatio handles scientific notation (1e-5 : 2e-5 -> 1 : 2)', sciRatio.ratioString, '1 : 2');
+
+  let ratioNanThrew = false;
+  try { simplifyRatio(NaN, 2); } catch { ratioNanThrew = true; }
+  assertEqual('simplifyRatio rejects NaN', ratioNanThrew, true);
+
+  let propZeroDenomThrew = false;
+  try { solveProportion(null, 0, 3, 4); } catch { propZeroDenomThrew = true; }
+  assertEqual('solveProportion rejects zero denominator B when solving for A', propZeroDenomThrew, true);
+
+  let fracDecimalThrew = false;
+  try { simplifyFraction(1.5, 3); } catch { fracDecimalThrew = true; }
+  assertEqual('simplifyFraction rejects non-integer decimal input', fracDecimalThrew, true);
+
+  let fracArithDecimalThrew = false;
+  try { calculateFractions({ numerator: 1.5, denominator: 2 }, { numerator: 1, denominator: 2 }, 'add'); } catch { fracArithDecimalThrew = true; }
+  assertEqual('calculateFractions rejects non-integer decimal input', fracArithDecimalThrew, true);
+
+  let belowAbsZeroC = false;
+  try { convertUnits('temperature', 'c', 'k', -300); } catch { belowAbsZeroC = true; }
+  assertEqual('convertUnits rejects temperature below absolute zero (-300 °C)', belowAbsZeroC, true);
+
+  let belowAbsZeroK = false;
+  try { convertUnits('temperature', 'k', 'c', -1); } catch { belowAbsZeroK = true; }
+  assertEqual('convertUnits rejects negative Kelvin (-1 K)', belowAbsZeroK, true);
+
+  const absZeroExact = convertUnits('temperature', 'c', 'k', -273.15);
+  assertClose('convertUnits allows exact absolute zero (-273.15 °C = 0 K)', absZeroExact.result, 0, 1e-9);
+
+  let unitNanThrew = false;
+  try { convertUnits('length', 'm', 'km', NaN); } catch { unitNanThrew = true; }
+  assertEqual('convertUnits rejects NaN value', unitNanThrew, true);
+
+  assertEqual('getGradePoints rejects partial garbage numeric string "3.5xyz"', getGradePoints('3.5xyz', '4.0'), 0);
+  const gpaNegPrior = calculateSemesterGpa([{ id: '1', name: 'Math', credits: 3, grade: 'A' }], '4.0', 3.0, -10);
+  assertEqual('calculateSemesterGpa ignores negative prior credits', gpaNegPrior.cumulativeCgpa === undefined, true);
+
+  let negWeightThrew = false;
+  try { calculateWeightedGrade([{ id: '1', name: 'HW', weight: -10, score: 90 }]); } catch { negWeightThrew = true; }
+  assertEqual('calculateWeightedGrade rejects negative category weight', negWeightThrew, true);
+
+  const finalExactZero = calculateFinalExamNeeded({ currentGrade: 100, targetGrade: 70, examWeight: 30 });
+  assertEqual('calculateFinalExamNeeded boundary wording uses meets or exceeds', finalExactZero.advice.includes('meets or exceeds'), true);
+
+  const chiSparse = calculateChiSquareIndependence([[1, 2], [2, 1]]);
+  assertEqual('Chi-Square flags sparse expected counts (Cochran warning)', chiSparse.assumptionWarning !== null && chiSparse.minExpected < 5, true);
+
+  const chiBalanced = calculateChiSquareIndependence([[30, 20], [20, 30]]);
+  assertEqual('Chi-Square balanced table has no Cochran warning', chiBalanced.assumptionWarning === null, true);
+
+  const pChiLeftTwoTail = calculatePValue({ distribution: 'chisquare', statistic: 1.0, df: 10, tail: 'two_tailed', alpha: 0.05 });
+  const shadedLow = pChiLeftTwoTail.curvePoints.some((pt) => pt.x <= 1.0 && pt.inTail);
+  const shadedHigh = pChiLeftTwoTail.curvePoints.some((pt) => pt.x > 1.0 && pt.inTail);
+  assertEqual('Two-tailed Chi-Square left-side stat shades lower tail', shadedLow && !shadedHigh, true);
+
+  const lowAprLoan = calculateLoanAmortization({ principal: 10000, annualInterestRatePercent: 0.001, termYears: 5 });
+  assertClose('Loan amortization stable at tiny APR (0.001%)', lowAprLoan.scheduledPayment, 166.6709, 0.01);
 
   const total = results.length;
   const passed = results.filter((r) => r.passed).length;
